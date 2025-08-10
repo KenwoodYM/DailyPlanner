@@ -1,0 +1,177 @@
+import SwiftUI
+import UniformTypeIdentifiers
+
+struct CardSidebar: View {
+    @ObservedObject var store: TimePlannerStore
+    let width: CGFloat
+    @State private var showingAddPreset = false
+    @State private var errorMsg: String?
+    @State private var confirmDeletePreset: ActivityPreset?
+
+    private var itemSize: CGSize {
+        // 设备适配规格
+        if UIDevice.current.userInterfaceIdiom == .pad {
+            let isLandscape = UIScreen.main.bounds.width > UIScreen.main.bounds.height
+            return isLandscape ? CGSize(width: 100, height: 65) : CGSize(width: 90, height: 60)
+        } else {
+            return CGSize(width: 80, height: 60) // iPhone 横屏
+        }
+    }
+
+    var body: some View {
+        VStack(spacing: 8) {
+            // 标题 + 删除模式开关 + 添加按钮
+            HStack(spacing: 10) {
+                Text("预设卡片")
+                    .font(.headline)
+                Spacer()
+                // 删除模式开关
+                Button {
+                    withAnimation(.easeInOut(duration: 0.15)) {
+                        store.deleteMode.toggle()
+                    }
+                    HapticsService.lightImpact()
+                } label: {
+                    Image(systemName: store.deleteMode ? "trash.fill" : "trash")
+                        .foregroundStyle(store.deleteMode ? .red : .secondary)
+                        .font(.title3)
+                        .accessibilityLabel(store.deleteMode ? "退出删除模式" : "进入删除模式")
+                }
+                // 添加按钮（打开添加面板）
+                Button {
+                    showingAddPreset = true
+                } label: {
+                    Image(systemName: "plus.circle.fill")
+                        .font(.title3)
+                        .foregroundStyle(.blue)
+                        .accessibilityLabel("添加卡片")
+                }
+            }
+            .padding(.horizontal, 12)
+            .padding(.top, 12)
+
+            ScrollView {
+                // 两列网格，保证触控目标 >=44pt
+                let columns = [
+                    GridItem(.flexible(minimum: itemSize.width), spacing: 12),
+                    GridItem(.flexible(minimum: itemSize.width), spacing: 12)
+                ]
+                LazyVGrid(columns: columns, spacing: 12) {
+                    ForEach(store.presets.sorted(by: { $0.sortIndex < $1.sortIndex }), id: \.id) { preset in
+                        presetItem(preset)
+                    }
+                }
+                .padding(.horizontal, 12)
+                .padding(.vertical, 12)
+            }
+        }
+        .frame(maxWidth: width, maxHeight: .infinity, alignment: .top)
+        .background(Color(.secondarySystemGroupedBackground))
+        .alert(isPresented: Binding(get: { errorMsg != nil }, set: { if !$0 { errorMsg = nil } })) {
+            Alert(title: Text(errorMsg ?? ""))
+        }
+        // 使用 AddPresetSheet
+        .sheet(isPresented: $showingAddPreset) {
+            AddPresetSheet(store: store, isPresented: $showingAddPreset)
+                .presentationDetents([.medium, .large])
+        }
+        // 预设删除确认（iOS17：titleVisibility 在 presenting 之前）
+        .confirmationDialog(
+            "确认删除该预设？",
+            isPresented: Binding(
+                get: { confirmDeletePreset != nil },
+                set: { if !$0 { confirmDeletePreset = nil } }
+            ),
+            titleVisibility: .visible,
+            presenting: confirmDeletePreset
+        ) { preset in
+            Button("删除", role: .destructive) {
+                store.deletePreset(preset)
+                HapticsService.success()
+            }
+        } message: { preset in
+            Text(preset.name)
+        }
+    }
+
+    @ViewBuilder
+    private func presetItem(_ preset: ActivityPreset) -> some View {
+        let size = itemSize
+        let dur = preset.defaultDurationMin ?? 30
+        ZStack(alignment: .topLeading) {
+            RoundedRectangle(cornerRadius: 12)
+                .fill(Color(hex: preset.colorHex) ?? .gray.opacity(0.25))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 12)
+                        .stroke(Color(.separator), lineWidth: 0.5)
+                )
+                .frame(width: size.width, height: size.height)
+
+            VStack(spacing: 6) {
+                Spacer().frame(height: 6) // 为左上角垃圾桶留空间
+                Text(preset.name)
+                    .font(.subheadline.weight(.semibold))
+                    .lineLimit(1)
+                    .foregroundColor(.primary)
+                Text("\(dur) 分钟")
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+                Spacer(minLength: 0)
+            }
+            .padding(6)
+            // 左上角垃圾桶（仅删除模式显示）
+            if store.deleteMode {
+                Button {
+                    confirmDeletePreset = preset
+                } label: {
+                    Image(systemName: "trash.circle.fill")
+                        .foregroundStyle(.red)
+                        .font(.title2)
+                        .background(Circle().fill(Color.white.opacity(0.001)))
+                        .accessibilityLabel("删除预设 \(preset.name)")
+                }
+                .buttonStyle(.plain)
+                .padding(4)
+            }
+        }
+        .frame(width: size.width, height: size.height)
+        .contentShape(RoundedRectangle(cornerRadius: 12))
+        // 删除模式禁用拖拽；正常模式启用拖拽创建副本
+        .modifier(DraggableWhenEnabled(enabled: !store.deleteMode,
+                                       transfer: PresetTransfer(preset: preset),
+                                       size: size,
+                                       colorHex: preset.colorHex,
+                                       title: preset.name))
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel("预设 \(preset.name)，\(dur) 分钟")
+    }
+}
+
+// 辅助：仅在 enabled 时附加 .draggable
+private struct DraggableWhenEnabled<T: Transferable>: ViewModifier {
+    let enabled: Bool
+    let transfer: T
+    let size: CGSize
+    let colorHex: String
+    let title: String
+
+    func body(content: Content) -> some View {
+        if enabled {
+            content.draggable(transfer) {
+                // 拖拽预览
+                RoundedRectangle(cornerRadius: 12)
+                    .fill(Color(hex: colorHex) ?? .gray)
+                    .frame(width: size.width, height: size.height)
+                    .overlay(
+                        Text(title)
+                            .foregroundColor(.white)
+                            .font(.subheadline.bold())
+                            .lineLimit(1)
+                            .padding(6)
+                    )
+            }
+        } else {
+            content
+        }
+    }
+}

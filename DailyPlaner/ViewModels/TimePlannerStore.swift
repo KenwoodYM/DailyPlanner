@@ -1,0 +1,199 @@
+import Foundation
+import SwiftUI
+import SwiftData
+
+@MainActor
+final class TimePlannerStore: ObservableObject {
+    private var context: ModelContext?
+
+    @Published var day: Date = DateHelper.todayLocal() {
+        didSet {
+            loadActivities(for: day)
+        }
+    }
+    @Published private(set) var presets: [ActivityPreset] = []
+    @Published private(set) var activities: [ScheduledActivity] = []
+    @Published var deleteMode: Bool = false
+
+    // 计算属性：当日是否已有冲突
+    var hadConflictBefore: Bool {
+        let segs = activities.map { $0.eventSeg }
+        return OverlapPolicy.hadConflict(segs)
+    }
+
+    init(context: ModelContext? = nil) {
+        self.context = context
+        if context != nil {
+            reloadAll()
+        }
+    }
+
+    func attach(context: ModelContext) {
+        self.context = context
+    }
+
+    func reloadAll() {
+        loadPresets()
+        loadActivities(for: day)
+    }
+
+    func loadPresets() {
+        guard let context else { return }
+        let desc = FetchDescriptor<ActivityPreset>(predicate: nil, sortBy: [
+            .init(\.sortIndex, order: .forward)
+        ])
+        do {
+            presets = try context.fetch(desc)
+        } catch {
+            #if DEBUG
+            print("loadPresets error: \(error)")
+            #endif
+            presets = []
+        }
+    }
+
+    // 删除预设（不影响既有活动）
+    func deletePreset(_ preset: ActivityPreset) {
+        guard let context else { return }
+        context.delete(preset)
+        do {
+            try context.save()
+            loadPresets()
+        } catch {
+            #if DEBUG
+            print("deletePreset error: \(error)")
+            #endif
+        }
+    }
+
+    func loadActivities(for day: Date) {
+        guard let context else { return }
+        let d = DateHelper.startOfLocalDay(day)
+        let predicate = #Predicate<ScheduledActivity> { $0.day == d }
+        let desc = FetchDescriptor<ScheduledActivity>(predicate: predicate, sortBy: [
+            .init(\.startMinFrom1700, order: .forward)
+        ])
+        do {
+            activities = try context.fetch(desc)
+        } catch {
+            #if DEBUG
+            print("loadActivities error: \(error)")
+            #endif
+            activities = []
+        }
+    }
+
+    func prevDay() {
+        day = DateHelper.addDays(day, days: -1)
+    }
+
+    func nextDay() {
+        day = DateHelper.addDays(day, days: 1)
+    }
+
+    // 从预设创建活动副本（唯一创建方式）
+    @discardableResult
+    func createFromPreset(_ preset: ActivityPreset, atStart startMin: Int) -> Result<Void, Error> {
+        guard let context else { return .failure(NSError(domain: "NoContext", code: -1)) }
+        let snapped = AppConfig.snap(startMin)
+        let duration = preset.defaultDurationMin ?? 30
+        let color = ColorPalette.normalizedHex(preset.colorHex)
+        guard ScheduledActivity.validateFields(name: preset.name, start: snapped, duration: duration, colorHex: color) else {
+            return .failure(NSError(domain: "FieldInvalid", code: -2))
+        }
+        guard AppConfig.isWithinBounds(start: snapped, duration: duration) else {
+            return .failure(NSError(domain: "OutOfBounds", code: -3, userInfo: [NSLocalizedDescriptionKey: "超出 17:00-24:00 范围，无法放置"]))
+        }
+
+        let beforeSegs = activities.map { $0.eventSeg }
+        let hadBefore = OverlapPolicy.hadConflict(beforeSegs)
+        let candidate = EventSeg(id: UUID(), start: snapped, end: snapped + duration)
+        switch OverlapPolicy.validate(before: beforeSegs, candidate: candidate, hadConflictBefore: hadBefore) {
+        case .failure(let reason):
+            return .failure(NSError(domain: "OverlapDenied", code: -4, userInfo: [NSLocalizedDescriptionKey: reason.message]))
+        case .success:
+            break
+        }
+
+        let act = ScheduledActivity(
+            id: candidate.id,
+            day: day,
+            name: preset.name,
+            startMinFrom1700: snapped,
+            durationMin: duration,
+            colorHex: color,
+            completed: false,
+            sourcePresetId: preset.id
+        )
+        context.insert(act)
+        do {
+            try context.save()
+            loadActivities(for: day)
+            return .success(())
+        } catch {
+            return .failure(error)
+        }
+    }
+
+    func toggleCompleted(_ act: ScheduledActivity) {
+        guard let context else { return }
+        act.completed.toggle()
+        act.touchUpdatedAt()
+        do {
+            try context.save()
+            // 即时刷新以保持排序或样式
+            objectWillChange.send()
+        } catch {
+            #if DEBUG
+            print("toggleCompleted error: \(error)")
+            #endif
+        }
+    }
+
+    func deleteActivity(_ act: ScheduledActivity) {
+        guard let context else { return }
+        context.delete(act)
+        do {
+            try context.save()
+            loadActivities(for: day)
+        } catch {
+            #if DEBUG
+            print("deleteActivity error: \(error)")
+            #endif
+        }
+    }
+
+    // 更新（在编辑面板保存时调用）
+    func updateActivity(_ act: ScheduledActivity, newName: String, newStart: Int, newDuration: Int, newColorHex: String) -> Result<Void, Error> {
+        guard let context else { return .failure(NSError(domain: "NoContext", code: -1)) }
+        // 字段校验
+        guard ScheduledActivity.validateFields(name: newName, start: newStart, duration: newDuration, colorHex: newColorHex) else {
+            return .failure(NSError(domain: "FieldInvalid", code: -2))
+        }
+        // 构造 before/candidate 进行冲突策略校验
+        let others = activities.filter { $0.id != act.id }
+        let beforeSegs = others.map { $0.eventSeg }
+        let hadBefore = OverlapPolicy.hadConflict(beforeSegs)
+        let candidate = EventSeg(id: act.id, start: newStart, end: newStart + newDuration)
+        switch OverlapPolicy.validate(before: beforeSegs, candidate: candidate, hadConflictBefore: hadBefore) {
+        case .failure(let reason):
+            return .failure(NSError(domain: "OverlapDenied", code: -4, userInfo: [NSLocalizedDescriptionKey: reason.message]))
+        case .success:
+            break
+        }
+
+        act.name = newName
+        act.startMinFrom1700 = newStart
+        act.durationMin = newDuration
+        act.colorHex = ColorPalette.normalizedHex(newColorHex)
+        act.touchUpdatedAt()
+
+        do {
+            try context.save()
+            loadActivities(for: day)
+            return .success(())
+        } catch {
+            return .failure(error)
+        }
+    }
+}

@@ -65,6 +65,39 @@ final class TimePlannerStore: ObservableObject {
             #endif
         }
     }
+    
+    // 更新预设
+    func updatePreset(_ preset: ActivityPreset, newName: String, newDuration: Int, newColorHex: String) -> Result<Void, Error> {
+        guard let context else { return .failure(NSError(domain: "NoContext", code: -1)) }
+        
+        // 校验参数
+        let trimmedName = newName.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmedName.isEmpty && trimmedName.count <= 10 else {
+            return .failure(NSError(domain: "TimePlannerStore", code: 1, userInfo: [NSLocalizedDescriptionKey: "预设名称必须在1-10个字符之间"]))
+        }
+        
+        guard ColorPalette.allowedColors.contains(newColorHex) else {
+            return .failure(NSError(domain: "TimePlannerStore", code: 2, userInfo: [NSLocalizedDescriptionKey: "颜色不在允许范围内"]))
+        }
+        
+        guard newDuration >= AppConfig.minDuration && newDuration <= AppConfig.maxDuration else {
+            return .failure(NSError(domain: "TimePlannerStore", code: 3, userInfo: [NSLocalizedDescriptionKey: "时长必须在 \(AppConfig.minDuration) 到 \(AppConfig.maxDuration) 分钟之间"]))
+        }
+        
+        // 更新预设
+        preset.name = trimmedName
+        preset.defaultDurationMin = newDuration
+        preset.colorHex = newColorHex
+        preset.updatedAt = Date()
+        
+        do {
+            try context.save()
+            loadPresets()
+            return .success(())
+        } catch {
+            return .failure(error)
+        }
+    }
 
     func loadActivities(for day: Date) {
         guard let context else { return }

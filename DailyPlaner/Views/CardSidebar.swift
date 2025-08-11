@@ -7,6 +7,7 @@ struct CardSidebar: View {
     @State private var showingAddPreset = false
     @State private var errorMsg: String?
     @State private var confirmDeletePreset: ActivityPreset?
+    @State private var editingPreset: ActivityPreset?
 
     private var itemSize: CGSize {
         // 设备适配规格
@@ -20,22 +21,22 @@ struct CardSidebar: View {
 
     var body: some View {
         VStack(spacing: 8) {
-            // 标题 + 删除模式开关 + 添加按钮
+            // 标题 + 编辑模式开关 + 添加按钮
             HStack(spacing: 10) {
                 Text("预设卡片")
                     .font(.headline)
                 Spacer()
-                // 删除模式开关
+                // 编辑模式开关（原垃圾桶改为编辑图标）
                 Button {
                     withAnimation(.easeInOut(duration: 0.15)) {
                         store.deleteMode.toggle()
                     }
                     HapticsService.lightImpact()
                 } label: {
-                    Image(systemName: store.deleteMode ? "trash.fill" : "trash")
-                        .foregroundStyle(store.deleteMode ? .red : .secondary)
+                    Image(systemName: store.deleteMode ? "square.and.pencil.circle.fill" : "square.and.pencil.circle")
+                        .foregroundStyle(store.deleteMode ? .blue : .secondary)
                         .font(.title3)
-                        .accessibilityLabel(store.deleteMode ? "退出删除模式" : "进入删除模式")
+                        .accessibilityLabel(store.deleteMode ? "退出编辑模式" : "进入编辑模式")
                 }
                 // 添加按钮（打开添加面板）
                 Button {
@@ -75,6 +76,14 @@ struct CardSidebar: View {
             AddPresetSheet(store: store, isPresented: $showingAddPreset)
                 .presentationDetents([.medium, .large])
         }
+        // 预设编辑面板
+        .sheet(item: $editingPreset) { preset in
+            PresetEditorSheet(preset: preset, store: store, isPresented: Binding(
+                get: { editingPreset != nil },
+                set: { if !$0 { editingPreset = nil } }
+            ))
+            .presentationDetents([.medium, .large])
+        }
         // 预设删除确认（iOS17：titleVisibility 在 presenting 之前）
         .confirmationDialog(
             "确认删除该预设？",
@@ -108,7 +117,7 @@ struct CardSidebar: View {
                 .frame(width: size.width, height: size.height)
 
             VStack(spacing: 6) {
-                Spacer().frame(height: 6) // 为左上角垃圾桶留空间
+                Spacer().frame(height: 6) // 为左上角按钮留空间
                 Text(preset.name)
                     .font(.subheadline.weight(.semibold))
                     .lineLimit(1)
@@ -119,23 +128,41 @@ struct CardSidebar: View {
                 Spacer(minLength: 0)
             }
             .padding(6)
-            // 左上角垃圾桶（仅删除模式显示）
+            
+            // 左上角编辑+删除按钮（仅编辑模式显示）
             if store.deleteMode {
-                Button {
-                    confirmDeletePreset = preset
-                } label: {
-                    Image(systemName: "trash.circle.fill")
-                        .foregroundStyle(.red)
-                        .font(.title2)
-                        .background(Circle().fill(Color.white.opacity(0.001)))
-                        .accessibilityLabel("删除预设 \(preset.name)")
+                HStack(spacing: 4) {
+                    // 编辑按钮
+                    Button {
+                        editingPreset = preset
+                    } label: {
+                        Image(systemName: "square.and.pencil")
+                            .font(.system(size: 14, weight: .semibold))
+                            .foregroundColor(.blue)
+                            .padding(3)
+                            .background(.thinMaterial, in: Circle())
+                    }
+                    .buttonStyle(.plain)
+                    
+                    // 删除按钮
+                    Button {
+                        confirmDeletePreset = preset
+                    } label: {
+                        Image(systemName: "trash.circle.fill")
+                            .foregroundStyle(.red)
+                            .font(.system(size: 16))
+                            .background(Circle().fill(Color.white.opacity(0.001)))
+                            .accessibilityLabel("删除预设 \(preset.name)")
+                    }
+                    .buttonStyle(.plain)
                 }
-                .buttonStyle(.plain)
                 .padding(4)
             }
         }
         .frame(width: size.width, height: size.height)
         .contentShape(RoundedRectangle(cornerRadius: 12))
+        // 统一透明度 75%
+        .opacity(0.75)
         // 删除模式禁用拖拽；正常模式启用拖拽创建副本
         .modifier(DraggableWhenEnabled(enabled: !store.deleteMode,
                                        transfer: PresetTransfer(preset: preset),

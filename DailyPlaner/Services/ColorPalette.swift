@@ -17,6 +17,9 @@ struct ColorPalette {
         "#F5F5F5", // 云朵灰
         "#191970"  // 夜空蓝
     ]
+    
+    // 为了兼容性，提供 allowedColors 别名
+    static let allowedColors: [String] = Array(whiteList)
 
     static func isValid(hex: String) -> Bool {
         whiteList.contains(hex.uppercased())

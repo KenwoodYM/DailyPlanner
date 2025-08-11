@@ -38,22 +38,63 @@ struct ActivityCardView: View {
         }
         // 明确卡片的布局边界，便于 overlay 精准定位左右上角按钮
         .frame(width: cardWidth, height: cardHeight, alignment: .topLeading)
-        // 左上角：删除按钮（仅删除模式显示）
+        // 左上角：编辑+删除（编辑模式显示）
         .overlay(alignment: .topLeading) {
             if isDeleteMode {
-                topLeftDeleteButton()
+                HStack(spacing: 6) {
+                    // 编辑
+                    Button {
+                        if !isDragging {
+                            onTap()
+                        }
+                    } label: {
+                        Image(systemName: "square.and.pencil")
+                            .font(.system(size: 18, weight: .semibold))
+                            .foregroundColor(.blue)
+                            .padding(4)
+                            .background(.thinMaterial, in: Circle())
+                    }
+                    .buttonStyle(.plain)
+                    // 删除
+                    Button {
+                        onRequestDelete?()
+                    } label: {
+                        Image(systemName: "trash.circle.fill")
+                            .font(.title2)
+                            .foregroundStyle(.red)
+                            .background(Circle().fill(Color.white.opacity(0.001)))
+                    }
+                    .buttonStyle(.plain)
+                }
+                .padding(6)
             }
         }
-        // 右上角：编辑 + 完成（删除模式下禁用并半透明；5 分钟超短卡隐藏按钮）
+        // 右上角：仅完成按钮（编辑按钮迁移到左上角编辑模式中）
         .overlay(alignment: .topTrailing) {
-            if act.durationMin > 5 {
-                topRightButtons(disabled: isDeleteMode)
+            let isUltra = act.durationMin <= 5
+            let isCompact = act.durationMin <= 15 && !isUltra
+            let size: CGFloat = isUltra ? 18 : (isCompact ? 20 : 26)
+            let iconSize: CGFloat = isUltra ? 10 : (isCompact ? 12 : 14)
+            Button {
+                onToggleComplete()
+            } label: {
+                ZStack {
+                    Circle()
+                        .fill(Color.white.opacity(0.9))
+                        .frame(width: size, height: size)
+                        .shadow(radius: 0.5)
+                    Image(systemName: act.completed ? "trophy.fill" : "circle")
+                        .foregroundColor(act.completed ? .orange : .secondary)
+                        .font(.system(size: iconSize, weight: .semibold))
+                }
             }
+            .buttonStyle(.plain)
+            .padding(isUltra ? 3 : (isCompact ? 4 : 6))
         }
         .offset(x: leftX, y: startY + dragOffset)
         .scaleEffect(isDragging ? 1.05 : 1.0)
-        // 拖动时全局半透明；自身拖动或全局任意卡片拖动，均降为 0.6
-        .opacity((isGlobalDragging || isDragging) ? 0.6 : 1.0)
+        // 卡片统一透明度 75%
+        .opacity(0.75)
         // 5 分钟超短卡：隐藏右上角按钮，允许轻点整卡打开编辑面板（拖动优先，非拖动状态下才触发）
         .onTapGesture {
             if !isDeleteMode && act.durationMin <= 5 && !isDragging {
@@ -78,80 +119,8 @@ struct ActivityCardView: View {
                     .stroke(Color(.separator), lineWidth: 0.5)
             )
             .frame(width: width, height: height)
-            .opacity(act.completed ? 0.8 : 1.0)
+            .opacity(1.0)
             .animation(.spring(response: 0.35, dampingFraction: 0.85), value: act.completed)
-    }
-
-    @ViewBuilder
-    private func topLeftDeleteButton() -> some View {
-        Button {
-            onRequestDelete?()
-        } label: {
-            Image(systemName: "trash.circle.fill")
-                .foregroundStyle(.red)
-                .font(.title2)
-                .background(Circle().fill(Color.white.opacity(0.001)))
-                .accessibilityLabel("删除活动 \(act.name)")
-        }
-        .buttonStyle(.plain)
-        .padding(6)
-    }
-    
-    @ViewBuilder
-    private func topRightButtons(disabled: Bool) -> some View {
-        // 超短卡片（≤15 分钟）使用更小的按钮，避免拥挤与溢出
-        let isCompact = act.durationMin <= 15
-        let size: CGFloat = isCompact ? 20 : 26
-        let iconSize: CGFloat = isCompact ? 12 : 14
-        let spacing: CGFloat = isCompact ? 6 : 8
-        let pad: CGFloat = isCompact ? 4 : 6
-
-        // 仅渲染一行紧凑按钮，避免使用会铺满空间的 VStack/Spacer
-        HStack(spacing: spacing) {
-            // 编辑
-            Button {
-                if !isDragging && !disabled {
-                    onTap()
-                }
-            } label: {
-                ZStack {
-                    Circle()
-                        .fill(Color.white.opacity(0.9))
-                        .frame(width: size, height: size)
-                        .shadow(radius: 0.5)
-                    Image(systemName: "square.and.pencil")
-                        .foregroundColor(.blue)
-                        .font(.system(size: iconSize, weight: .semibold))
-                }
-            }
-            .buttonStyle(.plain)
-            .disabled(disabled)
-            .opacity(disabled ? 0.4 : 1.0)
-            .accessibilityLabel("编辑")
-
-            // 完成
-            Button {
-                if !disabled {
-                    onToggleComplete()
-                }
-            } label: {
-                ZStack {
-                    Circle()
-                        .fill(Color.white.opacity(0.9))
-                        .frame(width: size, height: size)
-                        .shadow(radius: 0.5)
-                    Image(systemName: act.completed ? "trophy.fill" : "circle")
-                        .foregroundColor(act.completed ? .orange : .secondary)
-                        .font(.system(size: iconSize, weight: .semibold))
-                        .transition(.scale.combined(with: .opacity))
-                }
-            }
-            .buttonStyle(.plain)
-            .disabled(disabled)
-            .opacity(disabled ? 0.4 : 1.0)
-            .accessibilityLabel(act.completed ? "已完成" : "未完成")
-        }
-        .padding(pad)
     }
     
     @ViewBuilder
@@ -183,8 +152,8 @@ struct ActivityCardView: View {
     private func createDragGesture(startY: CGFloat, cardHeight: CGFloat) -> some Gesture {
         DragGesture(minimumDistance: 6, coordinateSpace: .local)
             .onChanged { value in
-                // 删除模式下禁用拖动
-                if isDeleteMode { return }
+                // 编辑模式下或回调为空时禁用拖动
+                if isDeleteMode || onDragMove == nil { return }
                 if !isDragging {
                     isDragging = true
                     onDragStateChange?(true) // 通知全局开始拖动
@@ -198,8 +167,8 @@ struct ActivityCardView: View {
                 onDragGuideUpdate?(clampedY)
             }
             .onEnded { value in
-                // 删除模式下禁用拖动
-                if isDeleteMode { return }
+                // 编辑模式下或回调为空时禁用拖动
+                if isDeleteMode || onDragMove == nil { return }
                 onDragGuideUpdate?(nil) // 清除辅助线
                 handleDragEnd(value: value, startY: startY, cardHeight: cardHeight)
                 isDragging = false

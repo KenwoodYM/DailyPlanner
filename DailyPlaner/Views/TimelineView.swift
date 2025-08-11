@@ -153,9 +153,7 @@ struct TimelineView: View {
                     all: store.activities,
                     contentWidth: innerWidth,
                     onTap: {
-                        if !store.deleteMode {
-                            editingAct = act
-                        }
+                        editingAct = act
                     },
                     onToggleComplete: {
                         if !store.deleteMode {
@@ -165,18 +163,16 @@ struct TimelineView: View {
                             HapticsService.success()
                         }
                     },
-                    onDragMove: { newStartMin in
-                        if !store.deleteMode {
-                            switch store.updateActivity(act, newName: act.name, newStart: newStartMin, newDuration: act.durationMin, newColorHex: act.colorHex) {
-                            case .success:
-                                HapticsService.success()
-                            case .failure(let error):
-                                HapticsService.warning()
-                                errorMsg = (error as NSError).userInfo[NSLocalizedDescriptionKey] as? String ?? error.localizedDescription
-                            }
+                    onDragMove: store.deleteMode ? nil : { newStartMin in
+                        switch store.updateActivity(act, newName: act.name, newStart: newStartMin, newDuration: act.durationMin, newColorHex: act.colorHex) {
+                        case .success:
+                            HapticsService.success()
+                        case .failure(let error):
+                            HapticsService.warning()
+                            errorMsg = (error as NSError).userInfo[NSLocalizedDescriptionKey] as? String ?? error.localizedDescription
                         }
                     },
-                    onDragGuideUpdate: { guideY in
+                    onDragGuideUpdate: store.deleteMode ? nil : { guideY in
                         dragGuideY = guideY
                     },
                     onRequestDelete: {

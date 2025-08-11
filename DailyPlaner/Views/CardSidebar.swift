@@ -150,13 +150,14 @@ struct CardSidebar: View {
                     } label: {
                         Image(systemName: "trash.circle.fill")
                             .foregroundStyle(.red)
-                            .font(.system(size: 16))
+                            .font(.system(size: 14))
                             .background(Circle().fill(Color.white.opacity(0.001)))
                             .accessibilityLabel("删除预设 \(preset.name)")
                     }
                     .buttonStyle(.plain)
                 }
                 .padding(4)
+                .offset(x:-10,y:-10)
             }
         }
         .frame(width: size.width, height: size.height)

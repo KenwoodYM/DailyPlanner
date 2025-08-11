@@ -52,7 +52,7 @@ struct ActivityCardView: View {
                         onTap()
                     } label: {
                         Image(systemName: "square.and.pencil")
-                            .font(.system(size: 18, weight: .semibold))
+                            .font(.system(size: 14, weight: .semibold))
                             .foregroundColor(.blue)
                             .padding(4)
                             .background(.thinMaterial, in: Circle())
@@ -63,13 +63,14 @@ struct ActivityCardView: View {
                         onRequestDelete?()
                     } label: {
                         Image(systemName: "trash.circle.fill")
-                            .font(.title2)
+                            //.font(.title2)
+                            .font(.system(size: 14))
                             .foregroundStyle(.red)
                             .background(Circle().fill(Color.white.opacity(0.001)))
                     }
                     .buttonStyle(.plain)
                 }
-                .padding(6)
+                .offset(x: -10, y: -10)
             }
         }
         // 右上角：仅完成按钮（编辑按钮迁移到左上角编辑模式中）

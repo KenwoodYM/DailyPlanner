@@ -26,30 +26,43 @@ struct ActivityCardView: View {
         let cardWidth = layoutResult.width
         let centerX = layoutResult.xCenter
         let startY = AppConfig.y(fromMinutes: act.startMinFrom1700)
-        let minCardHeight: CGFloat = 36
         let durationHeight = AppConfig.y(fromMinutes: act.durationMin)
-        let cardHeight = max(minCardHeight, durationHeight)
+        let cardHeight = durationHeight
         let leftX = centerX - cardWidth / 2.0
 
         ZStack(alignment: .topLeading) {
-            // 主卡片背景
+            // 主卡片背景 + 内容
             cardBackground(width: cardWidth, height: cardHeight)
-            // 左上角：删除按钮（仅删除模式）
+                .highPriorityGesture(createDragGesture(startY: startY, cardHeight: cardHeight))
+            cardContent()
+        }
+        // 明确卡片的布局边界，便于 overlay 精准定位左右上角按钮
+        .frame(width: cardWidth, height: cardHeight, alignment: .topLeading)
+        // 左上角：删除按钮（仅删除模式显示）
+        .overlay(alignment: .topLeading) {
             if isDeleteMode {
                 topLeftDeleteButton()
             }
-            // 右上角：编辑 + 完成（删除模式下禁用并半透明）
-            topRightButtons(disabled: isDeleteMode)
-            // 内容
-            cardContent()
+        }
+        // 右上角：编辑 + 完成（删除模式下禁用并半透明；5 分钟超短卡隐藏按钮）
+        .overlay(alignment: .topTrailing) {
+            if act.durationMin > 5 {
+                topRightButtons(disabled: isDeleteMode)
+            }
         }
         .offset(x: leftX, y: startY + dragOffset)
         .scaleEffect(isDragging ? 1.05 : 1.0)
         // 拖动时全局半透明；自身拖动或全局任意卡片拖动，均降为 0.6
         .opacity((isGlobalDragging || isDragging) ? 0.6 : 1.0)
+        // 5 分钟超短卡：隐藏右上角按钮，允许轻点整卡打开编辑面板（拖动优先，非拖动状态下才触发）
+        .onTapGesture {
+            if !isDeleteMode && act.durationMin <= 5 && !isDragging {
+                onTap()
+            }
+        }
         // 拖动：删除模式下内部直接短路，不会产生位移/回调
-        .highPriorityGesture(createDragGesture(startY: startY, cardHeight: cardHeight))
         .animation(.easeInOut(duration: 0.2), value: isDragging)
+        .zIndex(isDragging ? 10 : 1)
         .accessibilityElement(children: .combine)
         .accessibilityLabel("\(act.name)，\(act.durationMin) 分钟")
     }
@@ -86,80 +99,89 @@ struct ActivityCardView: View {
     
     @ViewBuilder
     private func topRightButtons(disabled: Bool) -> some View {
-        VStack {
-            HStack(spacing: 8) {
-                Spacer()
-                // 编辑
-                Button {
-                    if !isDragging && !disabled {
-                        onTap()
-                    }
-                } label: {
-                    ZStack {
-                        Circle()
-                            .fill(Color.white.opacity(0.9))
-                            .frame(width: 26, height: 26)
-                            .shadow(radius: 0.5)
-                        Image(systemName: "square.and.pencil")
-                            .foregroundColor(.blue)
-                            .font(.system(size: 14, weight: .semibold))
-                    }
+        // 超短卡片（≤15 分钟）使用更小的按钮，避免拥挤与溢出
+        let isCompact = act.durationMin <= 15
+        let size: CGFloat = isCompact ? 20 : 26
+        let iconSize: CGFloat = isCompact ? 12 : 14
+        let spacing: CGFloat = isCompact ? 6 : 8
+        let pad: CGFloat = isCompact ? 4 : 6
+
+        // 仅渲染一行紧凑按钮，避免使用会铺满空间的 VStack/Spacer
+        HStack(spacing: spacing) {
+            // 编辑
+            Button {
+                if !isDragging && !disabled {
+                    onTap()
                 }
-                .buttonStyle(.plain)
-                .disabled(disabled)
-                .opacity(disabled ? 0.4 : 1.0)
-                .accessibilityLabel("编辑")
-                // 完成
-                Button {
-                    if !disabled {
-                        onToggleComplete()
-                    }
-                } label: {
-                    ZStack {
-                        Circle()
-                            .fill(Color.white.opacity(0.9))
-                            .frame(width: 26, height: 26)
-                            .shadow(radius: 0.5)
-                        Image(systemName: act.completed ? "trophy.fill" : "circle")
-                            .foregroundColor(act.completed ? .orange : .secondary)
-                            .font(.system(size: 14, weight: .semibold))
-                            .transition(.scale.combined(with: .opacity))
-                    }
+            } label: {
+                ZStack {
+                    Circle()
+                        .fill(Color.white.opacity(0.9))
+                        .frame(width: size, height: size)
+                        .shadow(radius: 0.5)
+                    Image(systemName: "square.and.pencil")
+                        .foregroundColor(.blue)
+                        .font(.system(size: iconSize, weight: .semibold))
                 }
-                .buttonStyle(.plain)
-                .disabled(disabled)
-                .opacity(disabled ? 0.4 : 1.0)
-                .accessibilityLabel(act.completed ? "已完成" : "未完成")
             }
-            Spacer()
+            .buttonStyle(.plain)
+            .disabled(disabled)
+            .opacity(disabled ? 0.4 : 1.0)
+            .accessibilityLabel("编辑")
+
+            // 完成
+            Button {
+                if !disabled {
+                    onToggleComplete()
+                }
+            } label: {
+                ZStack {
+                    Circle()
+                        .fill(Color.white.opacity(0.9))
+                        .frame(width: size, height: size)
+                        .shadow(radius: 0.5)
+                    Image(systemName: act.completed ? "trophy.fill" : "circle")
+                        .foregroundColor(act.completed ? .orange : .secondary)
+                        .font(.system(size: iconSize, weight: .semibold))
+                        .transition(.scale.combined(with: .opacity))
+                }
+            }
+            .buttonStyle(.plain)
+            .disabled(disabled)
+            .opacity(disabled ? 0.4 : 1.0)
+            .accessibilityLabel(act.completed ? "已完成" : "未完成")
         }
-        .padding(6)
+        .padding(pad)
     }
     
     @ViewBuilder
     private func cardContent() -> some View {
+        // 超短时长采用紧凑样式，避免内容溢出并保持高度严格跟随时长
+        let isCompact = act.durationMin <= 15
         VStack {
             HStack {
-                VStack(alignment: .leading, spacing: 4) {
+                VStack(alignment: .leading, spacing: isCompact ? 2 : 4) {
                     Text(act.name)
-                        .font(.subheadline.weight(.semibold)) // 与侧栏统一
+                        .font(isCompact ? .caption2.weight(.semibold) : .subheadline.weight(.semibold))
                         .lineLimit(1)
                         .strikethrough(act.completed, color: .primary.opacity(0.8))
-                    Text("\(act.durationMin) 分钟")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+                    if !isCompact {
+                        Text("\(act.durationMin) 分钟")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
                 }
                 Spacer()
             }
-            Spacer()
+            Spacer(minLength: 0)
         }
-        .padding(textPadding)
+        .padding(isCompact ? 4 : textPadding)
     }
     
     // MARK: - 拖拽相关方法
     
     private func createDragGesture(startY: CGFloat, cardHeight: CGFloat) -> some Gesture {
-        DragGesture(minimumDistance: 2, coordinateSpace: .local)
+        DragGesture(minimumDistance: 6, coordinateSpace: .local)
             .onChanged { value in
                 // 删除模式下禁用拖动
                 if isDeleteMode { return }

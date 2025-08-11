@@ -189,7 +189,7 @@ struct TimelineView: View {
     }
 }
 
-// MARK: - Enhanced DropDelegate for Presets
+// MARK: - Enhanced DropDelegate for Presets and Activities
 struct PresetDropDelegate: DropDelegate {
     let store: TimePlannerStore
     @Binding var errorMsg: String?
@@ -209,7 +209,7 @@ struct PresetDropDelegate: DropDelegate {
             return DropProposal(operation: .cancel)
         }
         updateGuideLine(info: info)
-        return DropProposal(operation: .copy)
+        return DropProposal(operation: .move) // 改为 move，支持活动重新定位
     }
 
     func dropExited(info: DropInfo) {
@@ -234,6 +234,28 @@ struct PresetDropDelegate: DropDelegate {
             minutes = AppConfig.snap(minutes)
 
             DispatchQueue.main.async {
+                // 尝试解析活动拖拽（优先处理）
+                if let activityPayload = try? JSONDecoder().decode(ActivityTransfer.self, from: data) {
+                    guard let activity = store.activities.first(where: { $0.id == activityPayload.id }) else {
+                        HapticsService.warning()
+                        errorMsg = "未找到对应活动"
+                        // 通知拖拽结束
+                        NotificationCenter.default.post(name: NSNotification.Name("ActivityDragEnded"), object: activityPayload.id)
+                        return
+                    }
+                    switch store.updateActivity(activity, newName: activity.name, newStart: minutes, newDuration: activity.durationMin, newColorHex: activity.colorHex) {
+                    case .success:
+                        HapticsService.success()
+                    case .failure(let err):
+                        HapticsService.warning()
+                        errorMsg = (err as NSError).userInfo[NSLocalizedDescriptionKey] as? String ?? err.localizedDescription
+                    }
+                    // 通知拖拽结束
+                    NotificationCenter.default.post(name: NSNotification.Name("ActivityDragEnded"), object: activityPayload.id)
+                    return
+                }
+                
+                // 尝试解析预设拖拽
                 if let presetPayload = try? JSONDecoder().decode(PresetTransfer.self, from: data) {
                     guard let preset = store.presets.first(where: { $0.id == presetPayload.id }) else {
                         HapticsService.warning()
@@ -247,6 +269,7 @@ struct PresetDropDelegate: DropDelegate {
                         HapticsService.warning()
                         errorMsg = (err as NSError).userInfo[NSLocalizedDescriptionKey] as? String ?? err.localizedDescription
                     }
+                    return
                 }
             }
         }

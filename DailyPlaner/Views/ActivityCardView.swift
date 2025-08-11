@@ -17,8 +17,6 @@ struct ActivityCardView: View {
 
     private let corner: CGFloat = 12
     private let textPadding: CGFloat = 8
-    @State private var dragOffset: CGFloat = 0
-    @State private var isDragging = false
 
     var body: some View {
         // 布局尺寸（已被 LayoutHelper 调整为右侧 80% 区域）
@@ -33,20 +31,25 @@ struct ActivityCardView: View {
         ZStack(alignment: .topLeading) {
             // 主卡片背景 + 内容
             cardBackground(width: cardWidth, height: cardHeight)
-                .highPriorityGesture(createDragGesture(startY: startY, cardHeight: cardHeight))
             cardContent()
         }
         // 明确卡片的布局边界，便于 overlay 精准定位左右上角按钮
         .frame(width: cardWidth, height: cardHeight, alignment: .topLeading)
+        // 使用 draggable 替代手势，参照左侧拖拽方式
+        .modifier(ActivityDraggableModifier(
+            enabled: !isDeleteMode && onDragMove != nil,
+            activity: act,
+            onDragMove: onDragMove,
+            onDragGuideUpdate: onDragGuideUpdate,
+            onDragStateChange: onDragStateChange
+        ))
         // 左上角：编辑+删除（编辑模式显示）
         .overlay(alignment: .topLeading) {
             if isDeleteMode {
                 HStack(spacing: 6) {
                     // 编辑
                     Button {
-                        if !isDragging {
-                            onTap()
-                        }
+                        onTap()
                     } label: {
                         Image(systemName: "square.and.pencil")
                             .font(.system(size: 18, weight: .semibold))
@@ -91,19 +94,15 @@ struct ActivityCardView: View {
             .buttonStyle(.plain)
             .padding(isUltra ? 3 : (isCompact ? 4 : 6))
         }
-        .offset(x: leftX, y: startY + dragOffset)
-        .scaleEffect(isDragging ? 1.05 : 1.0)
+        .offset(x: leftX, y: startY)
         // 卡片统一透明度 75%
         .opacity(0.75)
         // 5 分钟超短卡：隐藏右上角按钮，允许轻点整卡打开编辑面板（拖动优先，非拖动状态下才触发）
         .onTapGesture {
-            if !isDeleteMode && act.durationMin <= 5 && !isDragging {
+            if !isDeleteMode && act.durationMin <= 5 {
                 onTap()
             }
         }
-        // 拖动：删除模式下内部直接短路，不会产生位移/回调
-        .animation(.easeInOut(duration: 0.2), value: isDragging)
-        .zIndex(isDragging ? 10 : 1)
         .accessibilityElement(children: .combine)
         .accessibilityLabel("\(act.name)，\(act.durationMin) 分钟")
     }
@@ -146,68 +145,63 @@ struct ActivityCardView: View {
         }
         .padding(isCompact ? 4 : textPadding)
     }
+}
+
+// MARK: - 新的拖拽修饰符，参照左侧拖拽方式
+private struct ActivityDraggableModifier: ViewModifier {
+    let enabled: Bool
+    let activity: ScheduledActivity
+    let onDragMove: ((Int) -> Void)?
+    let onDragGuideUpdate: ((CGFloat?) -> Void)?
+    let onDragStateChange: ((Bool) -> Void)?
     
-    // MARK: - 拖拽相关方法
+    @State private var isDragging = false
     
-    private func createDragGesture(startY: CGFloat, cardHeight: CGFloat) -> some Gesture {
-        DragGesture(minimumDistance: 6, coordinateSpace: .local)
-            .onChanged { value in
-                // 编辑模式下或回调为空时禁用拖动
-                if isDeleteMode || onDragMove == nil { return }
-                if !isDragging {
-                    isDragging = true
-                    onDragStateChange?(true) // 通知全局开始拖动
-                    HapticsService.lightImpact()
+    func body(content: Content) -> some View {
+        if enabled {
+            content
+                .opacity(isDragging ? 0.0 : 1.0) // 拖动时隐藏原卡片
+                .animation(.easeInOut(duration: 0.1), value: isDragging)
+                .draggable(ActivityTransfer(activity: activity)) {
+                    // 拖拽预览：固定尺寸，类似左侧预设卡片
+                    RoundedRectangle(cornerRadius: 12)
+                        .fill(Color(hex: activity.colorHex) ?? .gray)
+                        .frame(width: 120, height: 60) // 固定尺寸，避免布局计算
+                        .overlay(
+                            VStack(spacing: 2) {
+                                Text(activity.name)
+                                    .foregroundColor(.white)
+                                    .font(.subheadline.bold())
+                                    .lineLimit(1)
+                                Text("\(activity.durationMin) 分钟")
+                                    .foregroundColor(.white.opacity(0.8))
+                                    .font(.caption2)
+                            }
+                            .padding(6)
+                        )
                 }
-                dragOffset = value.translation.height
-                
-                // 更新辅助线位置
-                let newY = startY + value.translation.height
-                let clampedY = max(0, min(newY, AppConfig.timelineHeight - cardHeight))
-                onDragGuideUpdate?(clampedY)
-            }
-            .onEnded { value in
-                // 编辑模式下或回调为空时禁用拖动
-                if isDeleteMode || onDragMove == nil { return }
-                onDragGuideUpdate?(nil) // 清除辅助线
-                handleDragEnd(value: value, startY: startY, cardHeight: cardHeight)
-                isDragging = false
-                onDragStateChange?(false) // 通知全局结束拖动
-            }
-    }
-    
-    private func handleDragEnd(value: DragGesture.Value, startY: CGFloat, cardHeight: CGFloat) {
-        // 计算新的开始时间
-        let newY = startY + value.translation.height
-        let maxY = AppConfig.timelineHeight - cardHeight
-        let clampedY = max(0, min(newY, maxY))
-        
-        var newStartMin = AppConfig.minutes(fromY: clampedY)
-        newStartMin = AppConfig.snap(newStartMin)
-        
-        // 边界检查
-        if !AppConfig.isWithinBounds(start: newStartMin, duration: act.durationMin) {
-            resetDragOffset()
-            HapticsService.warning()
-            return
-        }
-        
-        // 如果位置没有实际变化，直接重置
-        if newStartMin == act.startMinFrom1700 {
-            resetDragOffset()
-            return
-        }
-        
-        // 调用移动回调
-        onDragMove?(newStartMin)
-        
-        // 重置拖拽偏移
-        resetDragOffset()
-    }
-    
-    private func resetDragOffset() {
-        withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) {
-            dragOffset = 0
+                .onDrag {
+                    // 开始拖拽时隐藏原卡片
+                    isDragging = true
+                    onDragStateChange?(true)
+                    HapticsService.lightImpact()
+                    let data = try! JSONEncoder().encode(ActivityTransfer(activity: activity))
+                    return NSItemProvider(item: data as NSData, typeIdentifier: UTType.data.identifier)
+                }
+                .onChange(of: isDragging) { _, newValue in
+                    // 拖拽结束时恢复显示
+                    if !newValue {
+                        onDragStateChange?(false)
+                    }
+                }
+                // 监听特定活动的拖拽结束事件
+                .onReceive(NotificationCenter.default.publisher(for: NSNotification.Name("ActivityDragEnded"))) { notification in
+                    if let activityId = notification.object as? UUID, activityId == activity.id {
+                        isDragging = false
+                    }
+                }
+        } else {
+            content
         }
     }
 }

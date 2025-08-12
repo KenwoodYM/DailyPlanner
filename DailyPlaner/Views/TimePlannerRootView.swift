@@ -3,6 +3,8 @@ import SwiftUI
 struct TimePlannerRootView: View {
     @ObservedObject var store: TimePlannerStore
     @State private var showDatePicker = false
+    @State private var isEditingTitle = false
+    @State private var customTitle = "亲子时间规划师"
 
     var body: some View {
         GeometryReader { proxy in
@@ -64,8 +66,23 @@ struct TimePlannerRootView: View {
         HStack {
             // 左侧：标题与冲突徽标
             VStack(alignment: .leading, spacing: 6) {
-                Text("亲子时间规划师")
-                    .font(.title3).bold()
+                Group {
+                    if isEditingTitle {
+                        TextField("标题", text: $customTitle)
+                            .font(.title3).bold()
+                            .textFieldStyle(RoundedBorderTextFieldStyle())
+                            .onSubmit {
+                                isEditingTitle = false
+                            }
+                    } else {
+                        Text(customTitle)
+                            .font(.title3).bold()
+                            .onTapGesture {
+                                isEditingTitle = true
+                            }
+                    }
+                }
+                .accessibilityHint(isEditingTitle ? "点击返回完成编辑" : "点击可编辑标题")
 
                 if store.hadConflictBefore {
                     Text("冲突进行中")

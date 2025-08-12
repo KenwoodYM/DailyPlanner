@@ -32,9 +32,6 @@ struct CardEditorSheet: View {
     var body: some View {
         NavigationView {
             VStack {
-                Text("调试：编辑页面已加载 - \(act.name)")
-                    .foregroundColor(.red)
-                    .padding()
                 
                 Form {
                     Section("名称") {
@@ -50,13 +47,14 @@ struct CardEditorSheet: View {
                             HStack {
                                 Text("时长：\(durationInt) 分钟")
                                     .font(.headline)
-                                Spacer()
+                                
+                                Slider(
+                                    value: $durationValue,
+                                    in: Double(AppConfig.minDuration)...Double(AppConfig.maxDuration),
+                                    step: Double(AppConfig.durationStep)
+                                )
                             }
-                            Slider(
-                                value: $durationValue,
-                                in: Double(AppConfig.minDuration)...Double(AppConfig.maxDuration),
-                                step: Double(AppConfig.durationStep)
-                            )
+                            
                         }
                         .padding(.top, 4)
                     }
@@ -64,27 +62,20 @@ struct CardEditorSheet: View {
                     Section("颜色") {
                         colorGrid
                     }
-
-                    Section {
-                        Button("保存更改", action: save)
-                            .buttonStyle(.borderedProminent)
-
-                        Button("保存为预设", action: saveAsPreset)
-                            .buttonStyle(.bordered)
-
-                        Button(role: .destructive) {
-                            showDeleteConfirm = true
-                        } label: {
-                            Text("删除活动")
-                        }
-                    }
                 }
             }
             .navigationTitle("编辑活动")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("关闭") { dismiss() }
+                    Button("保存预设") { 
+                        saveAsPreset()
+                    }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("保存") { 
+                        save()
+                    }
                 }
             }
             .alert(isPresented: Binding(get: { errorMsg != nil }, set: { if !$0 { errorMsg = nil } })) {

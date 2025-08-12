@@ -19,44 +19,47 @@ struct AddPresetSheet: View {
     var body: some View {
         NavigationView {
             Form {
-                Section("名称") {
+                Section("基本信息") {
                     TextField("活动名称（1..10 字）", text: $name)
                         .onChange(of: name) { _, new in
                             if new.count > 10 { name = String(new.prefix(10)) }
                         }
-                }
-
-                Section("时长（拖动选择）") {
-                    VStack(alignment: .leading, spacing: 8) {
-                        HStack {
-                            Text("\(durationInt) 分钟")
-                                .font(.headline)
-                            Spacer()
-                        }
-                        Slider(
-                            value: $durationValue,
-                            in: Double(AppConfig.minDuration)...Double(AppConfig.maxDuration),
-                            step: Double(AppConfig.durationStep)
-                        )
+                    
+                    HStack {
+                        Text("时长")
+                        Spacer()
+                        Text("\(durationInt) 分钟")
+                            .foregroundStyle(.secondary)
                     }
-                    .padding(.vertical, 4)
+                    
+                    Slider(
+                        value: $durationValue,
+                        in: Double(AppConfig.minDuration)...Double(AppConfig.maxDuration),
+                        step: Double(AppConfig.durationStep)
+                    ) {
+                        Text("时长")
+                    }
                 }
 
                 Section("颜色") {
                     colorGrid
                 }
-
-                Section {
-                    Button("保存预设", action: save)
-                        .buttonStyle(.borderedProminent)
-                        .disabled(!canSave)
+            }
+            .navigationTitle("添加预设")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
                     Button("取消") {
                         isPresented = false
                     }
                 }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("保存") {
+                        save()
+                    }
+                    .disabled(!canSave)
+                }
             }
-            .navigationTitle("添加预设")
-            .navigationBarTitleDisplayMode(.inline)
             .alert(isPresented: Binding(get: { errorMsg != nil }, set: { if !$0 { errorMsg = nil } })) {
                 Alert(title: Text(errorMsg ?? ""))
             }

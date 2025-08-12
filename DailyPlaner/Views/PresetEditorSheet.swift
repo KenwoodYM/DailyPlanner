@@ -46,23 +46,26 @@ struct PresetEditorSheet: View {
                 }
                 
                 Section("颜色") {
-                    LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 4), spacing: 12) {
+                    LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: 6), spacing: 10) {
                         ForEach(ColorPalette.allowedColors, id: \.self) { colorHex in
                             Button {
                                 selectedColorHex = colorHex
                             } label: {
-                                Circle()
-                                    .fill(Color(hex: colorHex) ?? .gray)
-                                    .frame(width: 44, height: 44)
-                                    .overlay(
-                                        Circle()
-                                            .stroke(selectedColorHex == colorHex ? Color.primary : Color.clear, lineWidth: 3)
-                                    )
+                                ZStack {
+                                    Circle()
+                                        .fill(Color(hex: colorHex) ?? .gray)
+                                        .frame(width: 28, height: 28)
+                                    if selectedColorHex.uppercased() == colorHex.uppercased() {
+                                        Image(systemName: "checkmark.circle.fill")
+                                            .foregroundColor(.white)
+                                            .shadow(radius: 1)
+                                    }
+                                }
                             }
                             .buttonStyle(.plain)
                         }
                     }
-                    .padding(.vertical, 8)
+                    .padding(.vertical, 6)
                 }
             }
             .navigationTitle("编辑预设")

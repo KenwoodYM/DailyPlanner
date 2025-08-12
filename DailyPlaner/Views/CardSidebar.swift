@@ -26,14 +26,14 @@ struct CardSidebar: View {
                 Text("预设卡片")
                     .font(.headline)
                 Spacer()
-                // 编辑模式开关（原垃圾桶改为编辑图标）
+                // 编辑模式开关（根据模式显示不同图标）
                 Button {
                     withAnimation(.easeInOut(duration: 0.15)) {
                         store.deleteMode.toggle()
                     }
                     HapticsService.lightImpact()
                 } label: {
-                    Image(systemName: store.deleteMode ? "square.and.pencil.circle.fill" : "square.and.pencil.circle")
+                    Image(systemName: store.deleteMode ? "arrow.uturn.left.circle.fill" : "square.and.pencil.circle")
                         .foregroundStyle(store.deleteMode ? .blue : .secondary)
                         .font(.title3)
                         .accessibilityLabel(store.deleteMode ? "退出编辑模式" : "进入编辑模式")

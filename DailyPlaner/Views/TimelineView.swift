@@ -36,7 +36,7 @@ struct TimelineView: View {
             .background(Color(.systemBackground))
             // 用 item 绑定，避免“编辑器为空”竞态
             .sheet(item: $editingAct) { act in
-                CardEditorSheet(act: act, store: store)
+                CardEditorSheet(act: act, store: store).presentationDetents([.fraction(0.8), .large])
             }
             .alert(isPresented: Binding(get: { errorMsg != nil }, set: { if !$0 { errorMsg = nil } })) {
                 Alert(title: Text(errorMsg ?? ""))

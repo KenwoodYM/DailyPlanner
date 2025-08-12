@@ -21,13 +21,13 @@ enum BootstrapService {
         let now = Date()
         let builtins: [(String, Int, String)] = [
             ("作业", 30, "#FFD1DC"),  // 樱花粉（浅粉）
-            ("晚餐", 45, "#FFC3A0"),  // 蜜桃橙
-            ("阅读", 20, "#FFFACD"),  // 香草黄
-            ("游戏", 30, "#B5EAD7"),  // 薄荷绿
-            ("洗漱", 15, "#A2D2FF"),  // 天空蓝
-            ("故事", 15, "#E6E6FA"),  // 薰衣草紫
+            ("晚餐", 30, "#FFC3A0"),  // 蜜桃橙
+            ("阅读", 15, "#FFFACD"),  // 香草黄
+            ("游戏", 15, "#B5EAD7"),  // 薄荷绿
+            ("洗漱", 5, "#A2D2FF"),  // 天空蓝
+            ("故事", 10, "#E6E6FA"),  // 薰衣草紫
             ("洗澡", 15, "#B0E0E6"),  // 粉蓝
-            ("运动", 15, "#ACE1AF"),  // 嫩草绿
+            ("运动", 30, "#ACE1AF"),  // 嫩草绿
         ]
 
         let existing = try context.fetch(FetchDescriptor<ActivityPreset>())

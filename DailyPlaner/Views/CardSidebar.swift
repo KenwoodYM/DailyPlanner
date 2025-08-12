@@ -73,7 +73,7 @@ struct CardSidebar: View {
         // 使用 AddPresetSheet
         .sheet(isPresented: $showingAddPreset) {
             AddPresetSheet(store: store, isPresented: $showingAddPreset)
-                .presentationDetents([.medium, .large])
+                .presentationDetents([.fraction(0.65), .large])
         }
         // 预设编辑面板
         .sheet(item: $editingPreset) { preset in
@@ -81,7 +81,7 @@ struct CardSidebar: View {
                 get: { editingPreset != nil },
                 set: { if !$0 { editingPreset = nil } }
             ))
-            .presentationDetents([.medium, .large])
+            .presentationDetents([.fraction(0.65), .large])
         }
         // 预设删除确认（iOS17：titleVisibility 在 presenting 之前）
         .confirmationDialog(

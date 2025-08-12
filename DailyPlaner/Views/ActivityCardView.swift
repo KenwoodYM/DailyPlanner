@@ -164,42 +164,39 @@ private struct ActivityDraggableModifier: ViewModifier {
                 .opacity(isDragging ? 0.0 : 1.0) // 拖动时隐藏原卡片
                 .animation(.easeInOut(duration: 0.1), value: isDragging)
                 .draggable(ActivityTransfer(activity: activity)) {
-                    // 拖拽预览：固定尺寸，类似左侧预设卡片
+                    // 拖拽预览（保持与原始卡片一致的样式）
                     RoundedRectangle(cornerRadius: 12)
-                        .fill(Color(hex: activity.colorHex) ?? .gray)
-                        .frame(width: 120, height: 60) // 固定尺寸，避免布局计算
+                        .fill(Color(hex: activity.colorHex) ?? Color.gray.opacity(0.3))
                         .overlay(
+                            RoundedRectangle(cornerRadius: 12)
+                                .stroke(Color(.separator), lineWidth: 0.5)
+                        )
+                        .frame(width: 120, height: 60) // 保持与现有预览相同的固定尺寸
+                        .overlay(
+                            // 预览内容：显示名称和时长，使其更像实际卡片
                             VStack(spacing: 2) {
                                 Text(activity.name)
-                                    .foregroundColor(.white)
-                                    .font(.subheadline.bold())
+                                    .foregroundColor(.primary)
+                                    .font(.subheadline.weight(.semibold))
                                     .lineLimit(1)
                                 Text("\(activity.durationMin) 分钟")
-                                    .foregroundColor(.white.opacity(0.8))
-                                    .font(.caption2)
+                                    .foregroundColor(.secondary)
+                                    .font(.caption)
                             }
                             .padding(6)
                         )
-                }
-                .onDrag {
-                    // 开始拖拽时隐藏原卡片
-                    isDragging = true
-                    onDragStateChange?(true)
-                    HapticsService.lightImpact()
-                    let data = try! JSONEncoder().encode(ActivityTransfer(activity: activity))
-                    return NSItemProvider(item: data as NSData, typeIdentifier: UTType.data.identifier)
-                }
-                .onChange(of: isDragging) { _, newValue in
-                    // 拖拽结束时恢复显示
-                    if !newValue {
-                        onDragStateChange?(false)
-                    }
-                }
-                // 监听特定活动的拖拽结束事件
-                .onReceive(NotificationCenter.default.publisher(for: NSNotification.Name("ActivityDragEnded"))) { notification in
-                    if let activityId = notification.object as? UUID, activityId == activity.id {
-                        isDragging = false
-                    }
+                        .allowsHitTesting(false) // 禁用拖拽预览的交互，避免干扰
+                        .onAppear {
+                            // 预览出现=开始拖拽，隐藏源视图并透传状态
+                            isDragging = true
+                            onDragStateChange?(true)
+                            HapticsService.lightImpact()
+                        }
+                        .onDisappear {
+                            // 预览消失=结束拖拽，恢复源视图并透传状态
+                            isDragging = false
+                            onDragStateChange?(false)
+                        }
                 }
         } else {
             content

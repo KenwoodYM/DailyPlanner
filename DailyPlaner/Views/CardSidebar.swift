@@ -67,7 +67,6 @@ struct CardSidebar: View {
             }
         }
         .frame(maxWidth: width, maxHeight: .infinity, alignment: .top)
-        .background(Color(.secondarySystemGroupedBackground))
         .alert(isPresented: Binding(get: { errorMsg != nil }, set: { if !$0 { errorMsg = nil } })) {
             Alert(title: Text(errorMsg ?? ""))
         }
@@ -107,71 +106,75 @@ struct CardSidebar: View {
     private func presetItem(_ preset: ActivityPreset) -> some View {
         let size = itemSize
         let dur = preset.defaultDurationMin ?? 30
-        ZStack(alignment: .topLeading) {
-            RoundedRectangle(cornerRadius: 12)
-                .fill(Color(hex: preset.colorHex) ?? .gray.opacity(0.25))
-                .overlay(
-                    RoundedRectangle(cornerRadius: 12)
-                        .stroke(Color(.separator), lineWidth: 0.5)
-                )
-                .frame(width: size.width, height: size.height)
-
-            VStack(spacing: 6) {
-                Spacer().frame(height: 6) // 为左上角按钮留空间
-                Text(preset.name)
-                    .font(.subheadline.weight(.semibold))
-                    .lineLimit(1)
-                    .foregroundColor(.primary)
-                Text("\(dur) 分钟")
-                    .font(.caption2)
-                    .foregroundStyle(.secondary)
-                Spacer(minLength: 0)
-            }
-            .padding(6)
-            
-            // 左上角编辑+删除按钮（仅编辑模式显示）
-            if store.deleteMode {
-                HStack(spacing: 4) {
-                    // 编辑按钮
-                    Button {
-                        editingPreset = preset
-                    } label: {
-                        Image(systemName: "square.and.pencil")
-                            .font(.system(size: 14, weight: .semibold))
-                            .foregroundColor(.blue)
-                            .padding(3)
-                            .background(.thinMaterial, in: Circle())
-                    }
-                    .buttonStyle(.plain)
-                    
-                    // 删除按钮
-                    Button {
-                        confirmDeletePreset = preset
-                    } label: {
-                        Image(systemName: "trash.circle.fill")
-                            .foregroundStyle(.red)
-                            .font(.system(size: 14))
-                            .background(Circle().fill(Color.white.opacity(0.001)))
-                            .accessibilityLabel("删除预设 \(preset.name)")
-                    }
-                    .buttonStyle(.plain)
+        
+        // 使用 RoundedRectangle 作为基础视图，不使用 clipShape
+        RoundedRectangle(cornerRadius: 12)
+            .fill(Color(hex: preset.colorHex) ?? .gray.opacity(0.25))
+            .overlay(
+                RoundedRectangle(cornerRadius: 12)
+                    .stroke(Color(.separator), lineWidth: 0.5)
+            )
+            .frame(width: size.width, height: size.height)
+            .overlay(
+                VStack(spacing: 6) {
+                    Spacer().frame(height: 6) // 为左上角按钮留空间
+                    Text(preset.name)
+                        .font(.subheadline.weight(.semibold))
+                        .lineLimit(1)
+                        .foregroundColor(.primary)
+                    Text("\(dur) 分钟")
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                    Spacer(minLength: 0)
                 }
-                .padding(4)
-                .offset(x:-10,y:-10)
-            }
-        }
-        .frame(width: size.width, height: size.height)
-        .contentShape(RoundedRectangle(cornerRadius: 12))
-        // 统一透明度 75%
-        .opacity(0.75)
-        // 删除模式禁用拖拽；正常模式启用拖拽创建副本
-        .modifier(DraggableWhenEnabled(enabled: !store.deleteMode,
-                                       transfer: PresetTransfer(preset: preset),
-                                       size: size,
-                                       colorHex: preset.colorHex,
-                                       title: preset.name))
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel("预设 \(preset.name)，\(dur) 分钟")
+                .padding(6)
+            )
+            .overlay(
+                // 编辑模式下的按钮
+                Group {
+                    if store.deleteMode {
+                        HStack(spacing: 4) {
+                            // 编辑按钮
+                            Button {
+                                editingPreset = preset
+                            } label: {
+                                Image(systemName: "square.and.pencil")
+                                    .font(.system(size: 14, weight: .semibold))
+                                    .foregroundColor(.blue)
+                                    .padding(3)
+                                    .background(.thinMaterial, in: Circle())
+                            }
+                            .buttonStyle(.plain)
+                            
+                            // 删除按钮
+                            Button {
+                                confirmDeletePreset = preset
+                            } label: {
+                                Image(systemName: "trash.circle.fill")
+                                    .foregroundStyle(.red)
+                                    .font(.system(size: 14))
+                                    .background(Circle().fill(Color.white.opacity(0.001)))
+                                    .accessibilityLabel("删除预设 \(preset.name)")
+                            }
+                            .buttonStyle(.plain)
+                        }
+                        .padding(4)
+                        .offset(x: -10, y: -10)
+                    }
+                },
+                alignment: .topLeading
+            )
+            // 统一透明度 75%
+            .opacity(0.75)
+            // 删除模式禁用拖拽；正常模式启用拖拽创建副本
+            .modifier(DraggableWhenEnabled(enabled: !store.deleteMode,
+                                           transfer: PresetTransfer(preset: preset),
+                                           size: size,
+                                           colorHex: preset.colorHex,
+                                           title: preset.name))
+            .contentShape(RoundedRectangle(cornerRadius: 12)) // 确保可点击区域为圆角矩形
+            .accessibilityElement(children: .combine)
+            .accessibilityLabel("预设 \(preset.name)，\(dur) 分钟")
     }
 }
 
@@ -183,21 +186,38 @@ private struct DraggableWhenEnabled<T: Transferable>: ViewModifier {
     let colorHex: String
     let title: String
 
+    @State private var isDragging = false // 新增：跟踪拖拽状态
+
     func body(content: Content) -> some View {
         if enabled {
-            content.draggable(transfer) {
-                // 拖拽预览
-                RoundedRectangle(cornerRadius: 12)
-                    .fill(Color(hex: colorHex) ?? .gray)
-                    .frame(width: size.width, height: size.height)
-                    .overlay(
-                        Text(title)
-                            .foregroundColor(.white)
-                            .font(.subheadline.bold())
-                            .lineLimit(1)
+            content
+                .opacity(isDragging ? 0.0 : 1.0) // 拖拽时隐藏原始卡片
+                .animation(.easeInOut(duration: 0.1), value: isDragging) // 添加动画
+                .draggable(transfer) {
+                    // 拖拽预览 - 保持与原始卡片一致的样式
+                    RoundedRectangle(cornerRadius: 12)
+                        .fill(Color(hex: colorHex) ?? .gray.opacity(0.25))
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 12)
+                                .stroke(Color(.separator), lineWidth: 0.5)
+                        )
+                        .frame(width: size.width, height: size.height)
+                        .overlay(
+                            VStack(spacing: 6) {
+                                Text(title)
+                                    .font(.subheadline.weight(.semibold))
+                                    .lineLimit(1)
+                                    .foregroundColor(.primary)
+                                Text("30 分钟")
+                                    .font(.caption2)
+                                    .foregroundColor(.secondary)
+                            }
                             .padding(6)
-                    )
-            }
+                        )
+                }
+                .onReceive(NotificationCenter.default.publisher(for: NSNotification.Name("PresetDragEnded"))) { _ in
+                    isDragging = false // 拖拽结束时重置状态
+                }
         } else {
             content
         }

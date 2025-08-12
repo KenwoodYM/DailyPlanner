@@ -25,9 +25,20 @@ struct TimePlannerRootView: View {
 
                     Divider()
 
-                    // 时间轴区域（下一步补充实现）
+                    // 时间轴区域
                     TimelineView(store: store)
                         .frame(width: timelineW)
+                }
+                .onDrop(of: [.data], isTargeted: .constant(false)) { providers, location in
+                    // 无论拖放操作是否成功，都发送通知以重置左右两侧卡片的拖拽状态
+                    // 这是为了确保拖拽状态被清理，避免原始卡片一直隐藏
+                    DispatchQueue.main.async {
+                        NotificationCenter.default.post(name: NSNotification.Name("PresetDragEnded"), object: nil)
+                        NotificationCenter.default.post(name: NSNotification.Name("ActivityDragEnded"), object: nil)
+                    }
+                    
+                    // 返回 false，允许子视图（如 TimelineView）中的其他 onDrop 修饰符继续处理此事件
+                    return false
                 }
             }
             .sheet(isPresented: $showDatePicker) {

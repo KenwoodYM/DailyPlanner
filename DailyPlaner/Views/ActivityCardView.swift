@@ -126,25 +126,57 @@ struct ActivityCardView: View {
     @ViewBuilder
     private func cardContent() -> some View {
         // 超短时长采用紧凑样式，避免内容溢出并保持高度严格跟随时长
-        let isCompact = act.durationMin <= 15
-        VStack {
-            HStack {
-                VStack(alignment: .leading, spacing: isCompact ? 2 : 4) {
-                    Text(act.name)
-                        .font(isCompact ? .caption2.weight(.semibold) : .subheadline.weight(.semibold))
-                        .lineLimit(1)
-                        .strikethrough(act.completed, color: .primary.opacity(0.8))
-                    if !isCompact {
-                        Text("\(act.durationMin) 分钟")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                    }
-                }
-                Spacer()
+        let isMini = act.durationMin <= 20 && act.durationMin>=10
+        let isCompact = act.durationMin < 10
+        if(isMini)
+        {
+            HStack(alignment: .top, spacing: isCompact ? 2 : 4) {
+                Text(act.name)
+                    .font(isCompact ? .caption2.weight(.semibold) : .subheadline.weight(.semibold))
+                    .lineLimit(1)
+                    .strikethrough(act.completed, color: .primary.opacity(0.8))
+                    .offset(y:-5)
+                
+                    Text("\(act.durationMin) 分钟")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                
+                
+                Spacer(minLength: 0)
             }
-            Spacer(minLength: 0)
+            .padding(isCompact ? 4 : textPadding)
         }
-        .padding(isCompact ? 4 : textPadding)
+        else if(isCompact)
+        {
+            VStack(alignment: .leading, spacing: isCompact ? 2 : 4) {
+                Text(act.name)
+                    .font(isCompact ? .caption2.weight(.semibold) : .subheadline.weight(.semibold))
+                    .lineLimit(1)
+                    .strikethrough(act.completed, color: .primary.opacity(0.8))
+                    .offset(y:-5)
+                
+                Spacer(minLength: 0)
+            }
+            .padding(isCompact ? 4 : textPadding)
+            
+        }
+        else
+        {
+            
+            VStack(alignment: .leading, spacing: isCompact ? 2 : 4) {
+                Text(act.name)
+                    .font(isCompact ? .caption2.weight(.semibold) : .subheadline.weight(.semibold))
+                    .lineLimit(1)
+                    .strikethrough(act.completed, color: .primary.opacity(0.8))
+                    
+                
+                Spacer(minLength: 0)
+                Text("\(act.durationMin) 分钟")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            .padding(isCompact ? 4 : textPadding)
+        }
     }
 }
 

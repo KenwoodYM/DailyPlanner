@@ -85,9 +85,7 @@ struct CardEditorSheet: View {
                 Button("删除", role: .destructive, action: deleteAct)
             }
         }
-        .onAppear {
-            print("调试：CardEditorSheet onAppear - \(act.name)")
-        }
+        
     }
 
     private var colorGrid: some View {
@@ -116,7 +114,7 @@ struct CardEditorSheet: View {
     }
 
     private func save() {
-        print("调试：保存按钮被点击")
+       
         let snappedStart = AppConfig.snap(start)
         let snappedDuration = durationInt
         let color = ColorPalette.normalizedHex(colorHex)
@@ -132,13 +130,13 @@ struct CardEditorSheet: View {
     }
 
     private func deleteAct() {
-        print("调试：删除按钮被点击")
+        
         store.deleteActivity(act)
         dismiss()
     }
 
     private func saveAsPreset() {
-        print("调试：保存为预设按钮被点击")
+       
         let now = Date()
         let nameLimited = String(name.prefix(10))
         let dur = durationInt

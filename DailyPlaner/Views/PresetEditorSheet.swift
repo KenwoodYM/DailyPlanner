@@ -31,18 +31,19 @@ struct PresetEditorSheet: View {
                         Spacer()
                         Text("\(durationMin) 分钟")
                             .foregroundStyle(.secondary)
+                        Slider(
+                            value: Binding(
+                                get: { Double(durationMin) },
+                                set: { durationMin = Int($0) }
+                            ),
+                            in: Double(minDuration)...Double(maxDuration),
+                            step: Double(step)
+                        ) {
+                            Text("时长")
+                        }
                     }
                     
-                    Slider(
-                        value: Binding(
-                            get: { Double(durationMin) },
-                            set: { durationMin = Int($0) }
-                        ),
-                        in: Double(minDuration)...Double(maxDuration),
-                        step: Double(step)
-                    ) {
-                        Text("时长")
-                    }
+                    
                 }
                 
                 Section("颜色") {
@@ -71,11 +72,7 @@ struct PresetEditorSheet: View {
             .navigationTitle("编辑预设")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("取消") {
-                        isPresented = false
-                    }
-                }
+                
                 ToolbarItem(placement: .confirmationAction) {
                     Button("保存") {
                         savePreset()

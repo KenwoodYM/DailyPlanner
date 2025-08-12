@@ -30,15 +30,16 @@ struct AddPresetSheet: View {
                         Spacer()
                         Text("\(durationInt) 分钟")
                             .foregroundStyle(.secondary)
+                        Slider(
+                            value: $durationValue,
+                            in: Double(AppConfig.minDuration)...Double(AppConfig.maxDuration),
+                            step: Double(AppConfig.durationStep)
+                        ) {
+                            Text("时长")
+                        }
                     }
                     
-                    Slider(
-                        value: $durationValue,
-                        in: Double(AppConfig.minDuration)...Double(AppConfig.maxDuration),
-                        step: Double(AppConfig.durationStep)
-                    ) {
-                        Text("时长")
-                    }
+                    
                 }
 
                 Section("颜色") {
@@ -48,11 +49,7 @@ struct AddPresetSheet: View {
             .navigationTitle("添加预设")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("取消") {
-                        isPresented = false
-                    }
-                }
+                
                 ToolbarItem(placement: .confirmationAction) {
                     Button("保存") {
                         save()

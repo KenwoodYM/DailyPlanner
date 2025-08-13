@@ -19,7 +19,7 @@ struct PresetEditorSheet: View {
             Form {
                 Section("基本信息") {
                     TextField("预设名称", text: $name)
-                        .onChange(of: name) { _, newValue in
+                        .onChange(of: name) { newValue in
                             // 限制长度为10个字符
                             if newValue.count > 10 {
                                 name = String(newValue.prefix(10))
@@ -71,21 +71,18 @@ struct PresetEditorSheet: View {
             }
             .navigationTitle("编辑预设")
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("保存") {
-                        savePreset()
-                    }
-                    .disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            .navigationBarItems(
+                trailing: Button("保存") {
+                    savePreset()
                 }
-            }
+                .disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            )
         }
         .onAppear {
             // 初始化表单数据
-            name = preset.name
-            selectedColorHex = preset.colorHex
-            durationMin = preset.defaultDurationMin ?? 30
+            name = preset.name ?? ""
+            selectedColorHex = preset.colorHex ?? "#FFB6C1"
+            durationMin = Int(preset.defaultDurationMin)
         }
         .alert(isPresented: Binding(get: { errorMsg != nil }, set: { if !$0 { errorMsg = nil } })) {
             Alert(title: Text("错误"), message: Text(errorMsg ?? ""), dismissButton: .default(Text("确定")))

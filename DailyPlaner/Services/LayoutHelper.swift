@@ -23,11 +23,15 @@ enum LayoutHelper {
 
         // 将 cluster 中的 EventSeg 对应回 ScheduledActivity
         let clusterActs = all.filter { a in cluster.contains(where: { $0.id == a.id }) }
-            .sorted {
-                if $0.startMinFrom1700 != $1.startMinFrom1700 {
-                    return $0.startMinFrom1700 < $1.startMinFrom1700
+            .sorted { (a1: ScheduledActivity, a2: ScheduledActivity) in
+                let start1 = Int(a1.startMinFrom1700)
+                let start2 = Int(a2.startMinFrom1700)
+                if start1 != start2 {
+                    return start1 < start2
                 }
-                return $0.endMinFrom1700 < $1.endMinFrom1700
+                let end1 = start1 + Int(a1.durationMin)
+                let end2 = start2 + Int(a2.durationMin)
+                return end1 < end2
             }
 
         var leftEnd = -1
@@ -35,18 +39,22 @@ enum LayoutHelper {
         var indexMap: [UUID: Int] = [:] // 0 左, 1 右
 
         for a in clusterActs {
-            if a.startMinFrom1700 >= leftEnd {
-                indexMap[a.id] = 0
-                leftEnd = a.endMinFrom1700
+            let start = Int(a.startMinFrom1700)
+            let end = Int(a.endMinFrom1700)
+            if start >= leftEnd {
+                indexMap[a.id ?? UUID()] = 0
+                leftEnd = end
             } else {
-                indexMap[a.id] = 1
-                rightEnd = max(rightEnd, a.endMinFrom1700)
+                indexMap[a.id ?? UUID()] = 1
+                rightEnd = max(rightEnd, end)
             }
         }
 
-        let col = indexMap[act.id] ?? 0
+        let actId = act.id ?? UUID()
+        let col = indexMap[actId] ?? 0
         let xCenter = rightStart + (colWidth / 2.0) + CGFloat(col) * (colWidth + gap)
-        return (colWidth, xCenter)
+        let width = colWidth
+        return (width, xCenter)
     }
 }
 

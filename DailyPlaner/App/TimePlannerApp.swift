@@ -1,40 +1,22 @@
 import SwiftUI
-import SwiftData
+import CoreData
 import Foundation
 
 @main
 struct TimePlannerApp: App {
-    let container: ModelContainer
-
-    init() {
-        do {
-            container = try ModelContainer(for: ActivityPreset.self, ScheduledActivity.self)
-        } catch {
-            // 迁移失败时尝试清理旧库并重建（仅限本地开发环境/模拟器）
-            let fm = FileManager.default
-            let appSupport = fm.urls(for: .applicationSupportDirectory, in: .userDomainMask).first!
-            let store = appSupport.appendingPathComponent("default.store")
-            let shm = appSupport.appendingPathComponent("default.store-shm")
-            let wal = appSupport.appendingPathComponent("default.store-wal")
-            try? fm.removeItem(at: store)
-            try? fm.removeItem(at: shm)
-            try? fm.removeItem(at: wal)
-            try? fm.createDirectory(at: appSupport, withIntermediateDirectories: true)
-            container = try! ModelContainer(for: ActivityPreset.self, ScheduledActivity.self)
-        }
-    }
+    let persistenceController = PersistenceController.shared
 
     var body: some Scene {
         WindowGroup {
             TimePlannerRootBootstrapView()
-                .environment(\.modelContext, container.mainContext)
+                .environment(\.managedObjectContext, persistenceController.container.viewContext)
         }
     }
 }
 
-// 负责从环境拿到 ModelContext，完成首启注入与 Store 挂载
+// 负责从环境拿到ManagedObjectContext，完成首启注入与 Store 挂载
 struct TimePlannerRootBootstrapView: View {
-    @Environment(\.modelContext) private var context
+    @Environment(\.managedObjectContext) private var context
     @State private var didBootstrap = false
     @StateObject private var store = TimePlannerStore()
 
@@ -49,5 +31,26 @@ struct TimePlannerRootBootstrapView: View {
                 store.attach(context: context)
                 store.reloadAll()
             }
+    }
+}
+
+// CoreData 持久化控制器
+struct PersistenceController {
+    static let shared = PersistenceController()
+
+    let container: NSPersistentContainer
+
+    init(inMemory: Bool = false) {
+        container = NSPersistentContainer(name: "DailyPlanner")
+        if inMemory {
+            container.persistentStoreDescriptions.first!.url = URL(fileURLWithPath: "/dev/null")
+        }
+        container.loadPersistentStores(completionHandler: { (storeDescription, error) in
+            if let error = error as NSError? {
+                // 替换为适当的错误处理
+                fatalError("Unresolved error \(error), \(error.userInfo)")
+            }
+        })
+        container.viewContext.automaticallyMergesChangesFromParent = true
     }
 }

@@ -1,10 +1,10 @@
 import Foundation
 import SwiftUI
-import SwiftData
+import CoreData
 
 @MainActor
 final class TimePlannerStore: ObservableObject {
-    private var context: ModelContext?
+    private var context: NSManagedObjectContext?
 
     @Published var day: Date = DateHelper.todayLocal() {
         didSet {
@@ -21,14 +21,14 @@ final class TimePlannerStore: ObservableObject {
         return OverlapPolicy.hadConflict(segs)
     }
 
-    init(context: ModelContext? = nil) {
+    init(context: NSManagedObjectContext? = nil) {
         self.context = context
         if context != nil {
             reloadAll()
         }
     }
 
-    func attach(context: ModelContext) {
+    func attach(context: NSManagedObjectContext) {
         self.context = context
     }
 
@@ -39,11 +39,11 @@ final class TimePlannerStore: ObservableObject {
 
     func loadPresets() {
         guard let context else { return }
-        let desc = FetchDescriptor<ActivityPreset>(predicate: nil, sortBy: [
-            .init(\.sortIndex, order: .forward)
-        ])
+        let request: NSFetchRequest<ActivityPreset> = ActivityPreset.fetchRequest()
+        request.sortDescriptors = [NSSortDescriptor(key: "sortIndex", ascending: true)]
+        
         do {
-            presets = try context.fetch(desc)
+            presets = try context.fetch(request)
         } catch {
             #if DEBUG
             print("loadPresets error: \(error)")
@@ -86,7 +86,7 @@ final class TimePlannerStore: ObservableObject {
         
         // 更新预设
         preset.name = trimmedName
-        preset.defaultDurationMin = newDuration
+        preset.defaultDurationMin = Int16(newDuration)
         preset.colorHex = newColorHex
         preset.updatedAt = Date()
         
@@ -102,12 +102,13 @@ final class TimePlannerStore: ObservableObject {
     func loadActivities(for day: Date) {
         guard let context else { return }
         let d = DateHelper.startOfLocalDay(day)
-        let predicate = #Predicate<ScheduledActivity> { $0.day == d }
-        let desc = FetchDescriptor<ScheduledActivity>(predicate: predicate, sortBy: [
-            .init(\.startMinFrom1700, order: .forward)
-        ])
+        
+        let request: NSFetchRequest<ScheduledActivity> = ScheduledActivity.fetchRequest()
+        request.predicate = NSPredicate(format: "day == %@", d as CVarArg)
+        request.sortDescriptors = [NSSortDescriptor(key: "startMinFrom1700", ascending: true)]
+        
         do {
-            activities = try context.fetch(desc)
+            activities = try context.fetch(request)
         } catch {
             #if DEBUG
             print("loadActivities error: \(error)")
@@ -129,9 +130,9 @@ final class TimePlannerStore: ObservableObject {
     func createFromPreset(_ preset: ActivityPreset, atStart startMin: Int) -> Result<Void, Error> {
         guard let context else { return .failure(NSError(domain: "NoContext", code: -1)) }
         let snapped = AppConfig.snap(startMin)
-        let duration = preset.defaultDurationMin ?? 30
-        let color = ColorPalette.normalizedHex(preset.colorHex)
-        guard ScheduledActivity.validateFields(name: preset.name, start: snapped, duration: duration, colorHex: color) else {
+        let duration = Int(preset.defaultDurationMin)
+        let color = ColorPalette.normalizedHex(preset.colorHex ?? "#FFB6C1")
+        guard ScheduledActivity.validateFields(name: preset.name ?? "", start: snapped, duration: duration, colorHex: color) else {
             return .failure(NSError(domain: "FieldInvalid", code: -2))
         }
         guard AppConfig.isWithinBounds(start: snapped, duration: duration) else {
@@ -148,17 +149,18 @@ final class TimePlannerStore: ObservableObject {
             break
         }
 
-        let act = ScheduledActivity(
-            id: candidate.id,
-            day: day,
-            name: preset.name,
-            startMinFrom1700: snapped,
-            durationMin: duration,
-            colorHex: color,
-            completed: false,
-            sourcePresetId: preset.id
-        )
-        context.insert(act)
+        let act = ScheduledActivity(context: context)
+        act.id = candidate.id
+        act.day = day
+        act.name = preset.name ?? ""
+        act.startMinFrom1700 = Int16(snapped)
+        act.durationMin = Int16(duration)
+        act.colorHex = color
+        act.completed = false
+        act.sourcePresetId = preset.id
+        act.createdAt = Date()
+        act.updatedAt = Date()
+
         do {
             try context.save()
             loadActivities(for: day)
@@ -204,10 +206,10 @@ final class TimePlannerStore: ObservableObject {
             return .failure(NSError(domain: "FieldInvalid", code: -2))
         }
         // 构造 before/candidate 进行冲突策略校验
-        let others = activities.filter { $0.id != act.id }
+        let others = activities.filter { $0 != act }
         let beforeSegs = others.map { $0.eventSeg }
         let hadBefore = OverlapPolicy.hadConflict(beforeSegs)
-        let candidate = EventSeg(id: act.id, start: newStart, end: newStart + newDuration)
+        let candidate = EventSeg(id: act.id ?? UUID(), start: newStart, end: newStart + newDuration)
         switch OverlapPolicy.validate(before: beforeSegs, candidate: candidate, hadConflictBefore: hadBefore) {
         case .failure(let reason):
             return .failure(NSError(domain: "OverlapDenied", code: -4, userInfo: [NSLocalizedDescriptionKey: reason.message]))
@@ -216,8 +218,8 @@ final class TimePlannerStore: ObservableObject {
         }
 
         act.name = newName
-        act.startMinFrom1700 = newStart
-        act.durationMin = newDuration
+        act.startMinFrom1700 = Int16(newStart)
+        act.durationMin = Int16(newDuration)
         act.colorHex = ColorPalette.normalizedHex(newColorHex)
         act.touchUpdatedAt()
 

@@ -1,11 +1,11 @@
 import SwiftUI
-import SwiftData
+import CoreData
 
 struct CardEditorSheet: View {
     let act: ScheduledActivity
     @ObservedObject var store: TimePlannerStore
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.modelContext) private var context
+    @Environment(\.managedObjectContext) private var context
 
     @State private var name: String
     @State private var start: Int
@@ -22,11 +22,11 @@ struct CardEditorSheet: View {
     init(act: ScheduledActivity, store: TimePlannerStore) {
         self.act = act
         self.store = store
-        _name = State(initialValue: act.name)
-        _start = State(initialValue: act.startMinFrom1700)
-        _duration = State(initialValue: act.durationMin)
+        _name = State(initialValue: act.name ?? "")
+        _start = State(initialValue: Int(act.startMinFrom1700))
+        _duration = State(initialValue: Int(act.durationMin))
         _durationValue = State(initialValue: Double(act.durationMin))
-        _colorHex = State(initialValue: act.colorHex)
+        _colorHex = State(initialValue: act.colorHex ?? "#FFB6C1")
     }
 
     var body: some View {
@@ -36,7 +36,7 @@ struct CardEditorSheet: View {
                 Form {
                     Section("名称") {
                         TextField("活动名称（1..10 字）", text: $name)
-                            .onChange(of: name) { _, new in
+                            .onChange(of: name) { new in
                                 if new.count > 10 { name = String(new.prefix(10)) }
                             }
                     }
@@ -66,18 +66,10 @@ struct CardEditorSheet: View {
             }
             .navigationTitle("编辑活动")
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("保存预设") { 
-                        saveAsPreset()
-                    }
-                }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("保存") { 
-                        save()
-                    }
-                }
-            }
+            .navigationBarItems(
+                leading: Button("保存预设") { saveAsPreset() },
+                trailing: Button("保存") { save() }
+            )
             .alert(isPresented: Binding(get: { errorMsg != nil }, set: { if !$0 { errorMsg = nil } })) {
                 Alert(title: Text(errorMsg ?? ""))
             }
@@ -149,14 +141,14 @@ struct CardEditorSheet: View {
         }
         // sortIndex 放末尾
         let nextIndex = (store.presets.map { $0.sortIndex }.max() ?? -1) + 1
-        let preset = ActivityPreset(
-            name: nameLimited,
-            defaultDurationMin: dur,
-            colorHex: color,
-            sortIndex: nextIndex,
-            createdAt: now,
-            updatedAt: now
-        )
+        let preset = ActivityPreset(context: context)
+        preset.id = UUID()
+        preset.name = nameLimited
+        preset.defaultDurationMin = Int16(dur)
+        preset.colorHex = color
+        preset.sortIndex = Int16(nextIndex)
+        preset.createdAt = now
+        preset.updatedAt = now
         context.insert(preset)
         do {
             try context.save()

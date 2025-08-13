@@ -56,7 +56,7 @@ struct TimePlannerRootView: View {
                 .padding()
                 .presentationDetents([.medium, .large])
             }
-            .onChange(of: store.day) { _, _ in
+            .onChange(of: store.day) { _ in
                 showDatePicker = false
             }
         }

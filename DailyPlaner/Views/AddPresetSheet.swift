@@ -1,10 +1,10 @@
 import SwiftUI
-import SwiftData
+import CoreData
 
 struct AddPresetSheet: View {
     @ObservedObject var store: TimePlannerStore
     @Binding var isPresented: Bool
-    @Environment(\.modelContext) private var context
+    @Environment(\.managedObjectContext) private var context
 
     @State private var name: String = ""
     @State private var durationValue: Double = 30 // 拖动选择（步长 5）
@@ -21,8 +21,8 @@ struct AddPresetSheet: View {
             Form {
                 Section("基本信息") {
                     TextField("活动名称（1..10 字）", text: $name)
-                        .onChange(of: name) { _, new in
-                            if new.count > 10 { name = String(new.prefix(10)) }
+                        .onChange(of: name) { newValue in
+                            if newValue.count > 10 { name = String(newValue.prefix(10)) }
                         }
                     
                     HStack {
@@ -48,15 +48,12 @@ struct AddPresetSheet: View {
             }
             .navigationTitle("添加预设")
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("保存") {
-                        save()
-                    }
-                    .disabled(!canSave)
+            .navigationBarItems(
+                trailing: Button("保存") {
+                    save()
                 }
-            }
+                .disabled(!canSave)
+            )
             .alert(isPresented: Binding(get: { errorMsg != nil }, set: { if !$0 { errorMsg = nil } })) {
                 Alert(title: Text(errorMsg ?? ""))
             }
@@ -112,14 +109,14 @@ struct AddPresetSheet: View {
             return
         }
         let nextIndex = (store.presets.map { $0.sortIndex }.max() ?? -1) + 1
-        let preset = ActivityPreset(
-            name: nameLimited,
-            defaultDurationMin: dur,
-            colorHex: color,
-            sortIndex: nextIndex,
-            createdAt: now,
-            updatedAt: now
-        )
+        let preset = ActivityPreset(context: context)
+        preset.id = UUID()
+        preset.name = nameLimited
+        preset.defaultDurationMin = Int16(dur)
+        preset.colorHex = color
+        preset.sortIndex = Int16(nextIndex)
+        preset.createdAt = now
+        preset.updatedAt = now
         context.insert(preset)
         do {
             try context.save()

@@ -56,7 +56,7 @@ struct TimelineView: View {
                     HapticsService.success()
                 }
             } message: { act in
-                Text(act.name)
+                Text(act.name ?? "")
             }
         }
     }
@@ -164,7 +164,7 @@ struct TimelineView: View {
                         }
                     },
                     onDragMove: store.deleteMode ? nil : { newStartMin in
-                        switch store.updateActivity(act, newName: act.name, newStart: newStartMin, newDuration: act.durationMin, newColorHex: act.colorHex) {
+                        switch store.updateActivity(act, newName: act.name ?? "", newStart: newStartMin, newDuration: Int(act.durationMin), newColorHex: act.colorHex ?? "") {
                         case .success:
                             HapticsService.success()
                         case .failure(let error):
@@ -243,7 +243,7 @@ struct PresetDropDelegate: DropDelegate {
                         NotificationCenter.default.post(name: NSNotification.Name("ActivityDragEnded"), object: activityPayload.id)
                         return
                     }
-                    switch store.updateActivity(activity, newName: activity.name, newStart: minutes, newDuration: activity.durationMin, newColorHex: activity.colorHex) {
+                    switch store.updateActivity(activity, newName: activity.name ?? "", newStart: minutes, newDuration: Int(activity.durationMin), newColorHex: activity.colorHex ?? "") {
                     case .success:
                         HapticsService.success()
                     case .failure(let err):

@@ -23,8 +23,8 @@ struct ActivityCardView: View {
         let layoutResult = LayoutHelper.layoutInfo(for: act, in: all, contentWidth: contentWidth)
         let cardWidth = layoutResult.width
         let centerX = layoutResult.xCenter
-        let startY = AppConfig.y(fromMinutes: act.startMinFrom1700)
-        let durationHeight = AppConfig.y(fromMinutes: act.durationMin)
+        let startY = AppConfig.y(fromMinutes: Int(act.startMinFrom1700))
+        let durationHeight = AppConfig.y(fromMinutes: Int(act.durationMin))
         let cardHeight = durationHeight
         let leftX = centerX - cardWidth / 2.0
 
@@ -105,7 +105,7 @@ struct ActivityCardView: View {
             }
         }
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(act.name)，\(act.durationMin) 分钟")
+        .accessibilityLabel("\(act.name ?? "")，\(act.durationMin) 分钟")
     }
     
     // MARK: - 子视图组件
@@ -113,7 +113,7 @@ struct ActivityCardView: View {
     @ViewBuilder
     private func cardBackground(width: CGFloat, height: CGFloat) -> some View {
         RoundedRectangle(cornerRadius: corner)
-            .fill(Color(hex: act.colorHex) ?? Color.gray.opacity(0.3))
+            .fill(Color(hex: act.colorHex ?? "#FFB6C1") ?? Color.gray.opacity(0.3))
             .overlay(
                 RoundedRectangle(cornerRadius: corner)
                     .stroke(Color(.separator), lineWidth: 0.5)
@@ -126,57 +126,65 @@ struct ActivityCardView: View {
     @ViewBuilder
     private func cardContent() -> some View {
         // 超短时长采用紧凑样式，避免内容溢出并保持高度严格跟随时长
-        let isMini = act.durationMin <= 20 && act.durationMin>=10
+        let isMini = act.durationMin <= 20 && act.durationMin >= 10
         let isCompact = act.durationMin < 10
-        if(isMini)
-        {
-            HStack(alignment: .top, spacing: isCompact ? 2 : 4) {
-                Text(act.name)
-                    .font(isCompact ? .caption2.weight(.semibold) : .subheadline.weight(.semibold))
-                    .lineLimit(1)
-                    .strikethrough(act.completed, color: .primary.opacity(0.8))
-                    .offset(y:-5)
-                
-                    Text("\(act.durationMin) 分钟")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                
-                
-                Spacer(minLength: 0)
-            }
-            .padding(isCompact ? 4 : textPadding)
+        
+        if isMini {
+            miniCardContent(isCompact: isCompact)
+        } else if isCompact {
+            compactCardContent(isCompact: isCompact)
+        } else {
+            normalCardContent(isCompact: isCompact)
         }
-        else if(isCompact)
-        {
-            VStack(alignment: .leading, spacing: isCompact ? 2 : 4) {
-                Text(act.name)
-                    .font(isCompact ? .caption2.weight(.semibold) : .subheadline.weight(.semibold))
-                    .lineLimit(1)
-                    .strikethrough(act.completed, color: .primary.opacity(0.8))
-                    .offset(y:-5)
-                
-                Spacer(minLength: 0)
-            }
-            .padding(isCompact ? 4 : textPadding)
+    }
+    
+    @ViewBuilder
+    private func miniCardContent(isCompact: Bool) -> some View {
+        HStack(alignment: .top, spacing: isCompact ? 2 : 4) {
+            Text(act.name ?? "")
+                .font(isCompact ? .caption2.weight(.semibold) : .subheadline.weight(.semibold))
+                .lineLimit(1)
+                .strikethrough(act.completed, color: .primary.opacity(0.8))
+                .offset(y: -5)
             
-        }
-        else
-        {
+            Text("\(act.durationMin) 分钟")
+                .font(.caption)
+                .foregroundStyle(.secondary)
             
-            VStack(alignment: .leading, spacing: isCompact ? 2 : 4) {
-                Text(act.name)
-                    .font(isCompact ? .caption2.weight(.semibold) : .subheadline.weight(.semibold))
-                    .lineLimit(1)
-                    .strikethrough(act.completed, color: .primary.opacity(0.8))
-                    
-                
-                Spacer(minLength: 0)
-                Text("\(act.durationMin) 分钟")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
-            .padding(isCompact ? 4 : textPadding)
+            Spacer(minLength: 0)
         }
+        .padding(isCompact ? 4 : textPadding)
+    }
+    
+    @ViewBuilder
+    private func compactCardContent(isCompact: Bool) -> some View {
+        VStack(alignment: .leading, spacing: isCompact ? 2 : 4) {
+            Text(act.name ?? "")
+                .font(isCompact ? .caption2.weight(.semibold) : .subheadline.weight(.semibold))
+                .lineLimit(1)
+                .strikethrough(act.completed, color: .primary.opacity(0.8))
+                .offset(y: -5)
+            
+            Spacer(minLength: 0)
+        }
+        .padding(isCompact ? 4 : textPadding)
+    }
+    
+    @ViewBuilder
+    private func normalCardContent(isCompact: Bool) -> some View {
+        VStack(alignment: .leading, spacing: isCompact ? 2 : 4) {
+            Text(act.name ?? "")
+                .font(isCompact ? .caption2.weight(.semibold) : .subheadline.weight(.semibold))
+                .lineLimit(1)
+                .strikethrough(act.completed, color: .primary.opacity(0.8))
+            
+            Spacer(minLength: 0)
+            
+            Text("\(act.durationMin) 分钟")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
+        .padding(isCompact ? 4 : textPadding)
     }
 }
 
@@ -198,7 +206,7 @@ private struct ActivityDraggableModifier: ViewModifier {
                 .draggable(ActivityTransfer(activity: activity)) {
                     // 拖拽预览（保持与原始卡片一致的样式）
                     RoundedRectangle(cornerRadius: 12)
-                        .fill(Color(hex: activity.colorHex) ?? Color.gray.opacity(0.3))
+                        .fill(Color(hex: activity.colorHex ?? "#FFB6C1") ?? Color.gray.opacity(0.3))
                         .overlay(
                             RoundedRectangle(cornerRadius: 12)
                                 .stroke(Color(.separator), lineWidth: 0.5)
@@ -207,7 +215,7 @@ private struct ActivityDraggableModifier: ViewModifier {
                         .overlay(
                             // 预览内容：显示名称和时长，使其更像实际卡片
                             VStack(spacing: 2) {
-                                Text(activity.name)
+                                Text(activity.name ?? "")
                                     .foregroundColor(.primary)
                                     .font(.subheadline.weight(.semibold))
                                     .lineLimit(1)

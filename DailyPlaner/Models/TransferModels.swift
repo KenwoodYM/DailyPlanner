@@ -12,10 +12,10 @@ struct PresetTransfer: Codable, Transferable, Identifiable {
     }
 
     init(preset: ActivityPreset) {
-        self.id = preset.id
-        self.name = preset.name
-        self.durationMin = preset.defaultDurationMin ?? 30
-        self.colorHex = preset.colorHex
+        self.id = preset.id ?? UUID()
+        self.name = preset.name ?? ""
+        self.durationMin = Int(preset.defaultDurationMin)
+        self.colorHex = preset.colorHex ?? "#FFB6C1"
     }
 }
 
@@ -31,10 +31,10 @@ struct ActivityTransfer: Codable, Transferable, Identifiable {
     }
 
     init(activity: ScheduledActivity) {
-        self.id = activity.id
-        self.name = activity.name
-        self.durationMin = activity.durationMin
-        self.colorHex = activity.colorHex
-        self.startMinFrom1700 = activity.startMinFrom1700
+        self.id = activity.id ?? UUID()
+        self.name = activity.name ?? ""
+        self.durationMin = Int(activity.durationMin)
+        self.colorHex = activity.colorHex ?? "#FFB6C1"
+        self.startMinFrom1700 = Int(activity.startMinFrom1700)
     }
 }

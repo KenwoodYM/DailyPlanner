@@ -98,18 +98,18 @@ struct CardSidebar: View {
                 HapticsService.success()
             }
         } message: { preset in
-            Text(preset.name)
+            Text(preset.name ?? "")
         }
     }
 
     @ViewBuilder
     private func presetItem(_ preset: ActivityPreset) -> some View {
         let size = itemSize
-        let dur = preset.defaultDurationMin ?? 30
+        let dur = preset.defaultDurationMin
         
         // 使用 RoundedRectangle 作为基础视图，不使用 clipShape
         RoundedRectangle(cornerRadius: 12)
-            .fill(Color(hex: preset.colorHex) ?? .gray.opacity(0.25))
+            .fill(Color(hex: preset.colorHex ?? "#FFB6C1") ?? .gray.opacity(0.25))
             .overlay(
                 RoundedRectangle(cornerRadius: 12)
                     .stroke(Color(.separator), lineWidth: 0.5)
@@ -118,7 +118,7 @@ struct CardSidebar: View {
             .overlay(
                 VStack(spacing: 6) {
                     Spacer().frame(height: 6) // 为左上角按钮留空间
-                    Text(preset.name)
+                    Text(preset.name ?? "")
                         .font(.subheadline.weight(.semibold))
                         .lineLimit(1)
                         .foregroundColor(.primary)
@@ -154,7 +154,7 @@ struct CardSidebar: View {
                                     .foregroundStyle(.red)
                                     .font(.system(size: 14))
                                     .background(Circle().fill(Color.white.opacity(0.001)))
-                                    .accessibilityLabel("删除预设 \(preset.name)")
+                                    .accessibilityLabel("删除预设 \(preset.name ?? "")")
                             }
                             .buttonStyle(.plain)
                         }
@@ -170,11 +170,11 @@ struct CardSidebar: View {
             .modifier(DraggableWhenEnabled(enabled: !store.deleteMode,
                                            transfer: PresetTransfer(preset: preset),
                                            size: size,
-                                           colorHex: preset.colorHex,
-                                           title: preset.name))
+                                           colorHex: preset.colorHex ?? "#FFB6C1",
+                                           title: preset.name ?? ""))
             .contentShape(RoundedRectangle(cornerRadius: 12)) // 确保可点击区域为圆角矩形
             .accessibilityElement(children: .combine)
-            .accessibilityLabel("预设 \(preset.name)，\(dur) 分钟")
+            .accessibilityLabel("预设 \(preset.name ?? "")，\(dur) 分钟")
     }
 }
 
@@ -194,26 +194,7 @@ private struct DraggableWhenEnabled<T: Transferable>: ViewModifier {
                 .opacity(isDragging ? 0.0 : 1.0) // 拖拽时隐藏原始卡片
                 .animation(.easeInOut(duration: 0.1), value: isDragging) // 添加动画
                 .draggable(transfer) {
-                    // 拖拽预览 - 保持与原始卡片一致的样式
-                    RoundedRectangle(cornerRadius: 12)
-                        .fill(Color(hex: colorHex) ?? .gray.opacity(0.25))
-                        .overlay(
-                            RoundedRectangle(cornerRadius: 12)
-                                .stroke(Color(.separator), lineWidth: 0.5)
-                        )
-                        .frame(width: size.width, height: size.height)
-                        .overlay(
-                            VStack(spacing: 6) {
-                                Text(title)
-                                    .font(.subheadline.weight(.semibold))
-                                    .lineLimit(1)
-                                    .foregroundColor(.primary)
-                                Text("30 分钟")
-                                    .font(.caption2)
-                                    .foregroundColor(.secondary)
-                            }
-                            .padding(6)
-                        )
+                    createDragPreview()
                 }
                 .onReceive(NotificationCenter.default.publisher(for: NSNotification.Name("PresetDragEnded"))) { _ in
                     isDragging = false // 拖拽结束时重置状态
@@ -221,5 +202,34 @@ private struct DraggableWhenEnabled<T: Transferable>: ViewModifier {
         } else {
             content
         }
+    }
+    
+    @ViewBuilder
+    private func createDragPreview() -> some View {
+        // 拖拽预览 - 保持与原始卡片一致的样式
+        RoundedRectangle(cornerRadius: 12)
+            .fill(Color(hex: colorHex) ?? .gray.opacity(0.25))
+            .overlay(
+                RoundedRectangle(cornerRadius: 12)
+                    .stroke(Color(.separator), lineWidth: 0.5)
+            )
+            .frame(width: size.width, height: size.height)
+            .overlay(
+                createDragPreviewContent()
+            )
+    }
+    
+    @ViewBuilder
+    private func createDragPreviewContent() -> some View {
+        VStack(spacing: 6) {
+            Text(title)
+                .font(.subheadline.weight(.semibold))
+                .lineLimit(1)
+                .foregroundColor(.primary)
+            Text("30 分钟")
+                .font(.caption2)
+                .foregroundColor(.secondary)
+        }
+        .padding(6)
     }
 }

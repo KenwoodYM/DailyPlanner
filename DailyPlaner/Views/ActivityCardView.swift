@@ -88,7 +88,7 @@ struct ActivityCardView: View {
                         .fill(Color.white.opacity(0.9))
                         .frame(width: size, height: size)
                         .shadow(radius: 0.5)
-                    Image(systemName: act.completed ? "trophy.fill" : "circle")
+                    Image(systemName: act.completed ? "checkmark.circle.fill" : "circle")
                         .foregroundColor(act.completed ? .orange : .secondary)
                         .font(.system(size: iconSize, weight: .semibold))
                 }

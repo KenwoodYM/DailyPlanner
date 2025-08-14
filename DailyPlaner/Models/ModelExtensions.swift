@@ -4,6 +4,7 @@ import Foundation
 // 注意：Core Data 已自动为有 id 属性的实体实现了 Identifiable，无需重复扩展
 
 // 为 ScheduledActivity 添加 eventSeg 计算属性
+// startMinFrom1700 现在表示从 16:30 开始的分钟数
 extension ScheduledActivity {
     var eventSeg: EventSeg {
         let start = Int(startMinFrom1700)
@@ -34,7 +35,7 @@ extension ScheduledActivity {
         return !name.isEmpty && 
                name.count <= 10 && 
                start >= 0 && 
-               start <= 420 && // 17:00-24:00 = 7小时 = 420分钟
+               start <= 450 && // 16:30-24:00 = 7.5小时 = 450分钟
                duration >= 15 && 
                duration <= 120 && 
                !colorHex.isEmpty

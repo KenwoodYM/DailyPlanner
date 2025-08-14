@@ -120,6 +120,48 @@ struct TimelineView: View {
                 .frame(width: width, alignment: .leading)
                 .offset(y: y - 10) // 微调到线附近
             }
+            
+            // 固定参照线：17:30 活动开始
+            let activityStartY = AppConfig.y(fromMinutes: AppConfig.activityStartTime)
+            ZStack {
+                // 参考线
+                Rectangle()
+                    .fill(Color.blue.opacity(0.7))
+                    .frame(width: width, height: 1)
+                    .position(x: width / 2, y: activityStartY)
+                
+                // 标签
+                Text("活动开始")
+                    .font(.caption)
+                    .fontWeight(.medium)
+                    .foregroundColor(.white)
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 4)
+                    .background(Color.blue)
+                    .clipShape(Capsule())
+                    .position(x: 60, y: activityStartY)
+            }
+            
+            // 固定参照线：22:00 睡觉时间
+            let bedtimeY = AppConfig.y(fromMinutes: AppConfig.bedtimeTime)
+            ZStack {
+                // 参考线
+                Rectangle()
+                    .fill(Color.purple.opacity(0.7))
+                    .frame(width: width, height: 1)
+                    .position(x: width / 2, y: bedtimeY)
+                
+                // 标签
+                Text("睡觉时间")
+                    .font(.caption)
+                    .fontWeight(.medium)
+                    .foregroundColor(.white)
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 4)
+                    .background(Color.purple)
+                    .clipShape(Capsule())
+                    .position(x: 60, y: bedtimeY)
+            }
         }
     }
 

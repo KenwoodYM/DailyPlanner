@@ -14,7 +14,7 @@ struct HelpView: View {
                         VStack(alignment: .leading, spacing: 15) {
                             FeatureView(
                                 title: "时间轴视图",
-                                description: "应用专注于下班后的时间规划（17:00-24:00），提供直观的时间轴视图来规划活动。",
+                                description: "应用专注于下班后的时间规划（16:30-24:00），提供直观的时间轴视图来规划活动。",
                                 icon: "calendar"
                             )
                             

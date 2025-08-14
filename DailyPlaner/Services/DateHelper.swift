@@ -1,7 +1,7 @@
 import Foundation
 
 enum DateHelper {
-    // 当地时区的“纯日期”（去时分秒）
+    // 当地时区的"纯日期"（去时分秒）
     static func startOfLocalDay(_ date: Date) -> Date {
         var cal = Calendar.current
         cal.timeZone = TimeZone.current
@@ -33,6 +33,17 @@ enum DateHelper {
         let df = Self.yyyyMMddFormatter
         guard let d = df.date(from: str) else { return nil }
         return startOfLocalDay(d)
+    }
+
+    // 获取当天 16:30 的时间
+    static func startOfPlanningPeriod(_ date: Date) -> Date {
+        var cal = Calendar.current
+        cal.timeZone = TimeZone.current
+        var comps = cal.dateComponents([.year, .month, .day], from: date)
+        comps.hour = AppConfig.dayStartHour
+        comps.minute = AppConfig.dayStartMinute
+        comps.second = 0
+        return cal.date(from: comps) ?? date
     }
 
     private static var yyyyMMddFormatter: DateFormatter = {

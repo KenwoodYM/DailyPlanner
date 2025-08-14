@@ -136,7 +136,7 @@ final class TimePlannerStore: ObservableObject {
             return .failure(NSError(domain: "FieldInvalid", code: -2))
         }
         guard AppConfig.isWithinBounds(start: snapped, duration: duration) else {
-            return .failure(NSError(domain: "OutOfBounds", code: -3, userInfo: [NSLocalizedDescriptionKey: "超出 17:00-24:00 范围，无法放置"]))
+            return .failure(NSError(domain: "OutOfBounds", code: -3, userInfo: [NSLocalizedDescriptionKey: "超出 16:30-24:00 范围，无法放置"]))
         }
 
         let beforeSegs = activities.map { $0.eventSeg }

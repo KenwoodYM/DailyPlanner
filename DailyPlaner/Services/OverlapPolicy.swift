@@ -4,8 +4,8 @@ import CoreGraphics
 // 半开区间 [start, end)
 public struct EventSeg: Identifiable, Equatable {
     public let id: UUID
-    public var start: Int   // 分钟（相对 17:00）
-    public var end: Int     // 分钟（相对 17:00），end = start + duration
+    public var start: Int   // 分钟（相对 16:30）
+    public var end: Int     // 分钟（相对 16:30），end = start + duration
 
     public init(id: UUID = UUID(), start: Int, end: Int) {
         self.id = id

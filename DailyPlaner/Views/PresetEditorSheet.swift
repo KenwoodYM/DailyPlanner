@@ -72,6 +72,9 @@ struct PresetEditorSheet: View {
             .navigationTitle("编辑预设")
             .navigationBarTitleDisplayMode(.inline)
             .navigationBarItems(
+                leading: Button("取消") {
+                    isPresented = false
+                },
                 trailing: Button("保存") {
                     savePreset()
                 }

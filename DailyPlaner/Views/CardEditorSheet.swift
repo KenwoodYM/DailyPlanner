@@ -67,7 +67,12 @@ struct CardEditorSheet: View {
             .navigationTitle("编辑活动")
             .navigationBarTitleDisplayMode(.inline)
             .navigationBarItems(
-                leading: Button("保存预设") { saveAsPreset() },
+                leading: HStack {
+                    Button("取消") {
+                        dismiss()
+                    }
+                    Button("保存预设") { saveAsPreset() }
+                },
                 trailing: Button("保存") { save() }
             )
             .alert(isPresented: Binding(get: { errorMsg != nil }, set: { if !$0 { errorMsg = nil } })) {

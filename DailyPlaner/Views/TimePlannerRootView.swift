@@ -5,6 +5,8 @@ struct TimePlannerRootView: View {
     @State private var showDatePicker = false
     @State private var isEditingTitle = false
     @State private var customTitle = "亲子时间规划师"
+    @State private var showAbout = false
+    @State private var showHelp = false
 
     var body: some View {
         GeometryReader { proxy in
@@ -56,6 +58,12 @@ struct TimePlannerRootView: View {
                 .padding()
                 .presentationDetents([.medium, .large])
             }
+            .sheet(isPresented: $showAbout) {
+                AboutView()
+            }
+            .sheet(isPresented: $showHelp) {
+                HelpView()
+            }
             .onChange(of: store.day) { _ in
                 showDatePicker = false
             }
@@ -98,8 +106,22 @@ struct TimePlannerRootView: View {
 
             Spacer()
 
-            // 右侧：日期导航（紧凑布局）
+            // 右侧：帮助、关于和日期导航（紧凑布局）
             HStack(spacing: 8) {
+                // 帮助按钮
+                Button(action: { showHelp = true }) {
+                    Image(systemName: "questionmark.circle")
+                        .frame(minWidth: 44, minHeight: 44)
+                }
+                .buttonStyle(.plain)
+                
+                // 关于按钮
+                Button(action: { showAbout = true }) {
+                    Image(systemName: "info.circle")
+                        .frame(minWidth: 44, minHeight: 44)
+                }
+                .buttonStyle(.plain)
+
                 Button(action: { store.prevDay() }) {
                     Image(systemName: "chevron.left")
                         .frame(minWidth: 44, minHeight: 44)

@@ -20,7 +20,7 @@
 - **UI框架**：SwiftUI
 - **数据存储**：CoreData
 - **架构模式**：MVVM + Store 模式
-- **最低支持版本**：iOS 16.0+
+- **最低支持版本**：iOS 17.0+
 
 ## 项目结构
 
@@ -44,6 +44,9 @@ DailyPlaner/
 
 - [产品需求文档 (PRD)](PRD_DailyPlanner.md) - 详细的产品需求和功能描述
 - [项目上下文 (GEMINI.md)](GEMINI.md) - 技术架构和开发指南
+- [隐私政策](PrivacyPolicy.md) - 应用隐私政策
+- [最终用户许可协议](EULA.md) - 用户使用协议
+- [用户指南](UserGuide.md) - 应用使用说明
 
 ## 屏幕截图
 

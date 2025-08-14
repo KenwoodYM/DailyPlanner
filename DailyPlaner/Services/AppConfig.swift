@@ -16,10 +16,6 @@ enum AppConfig {
     static let autoScrollMaxSpeed: CGFloat = 240 // pt/s
     static let defaultColumnGap: CGFloat = 6
     static let minColumnGap: CGFloat = 4
-    
-    // 固定参照线时间点
-    static let activityStartTime = 60  // 17:30 - 16:30 = 60 minutes
-    static let bedtimeTime = 330       // 22:00 - 16:30 = 330 minutes
 }
 
 // 时间换算与吸附

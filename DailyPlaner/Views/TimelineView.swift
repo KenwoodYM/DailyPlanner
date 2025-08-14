@@ -3,6 +3,7 @@ import UniformTypeIdentifiers
 
 struct TimelineView: View {
     @ObservedObject var store: TimePlannerStore
+    @StateObject private var referenceLinesManager = ReferenceLinesManager.shared
     @State private var editingAct: ScheduledActivity?
     @State private var confirmDeleteActivity: ScheduledActivity?
     @State private var errorMsg: String?
@@ -36,27 +37,29 @@ struct TimelineView: View {
             .background(Color(.systemBackground))
             // 用 item 绑定，避免“编辑器为空”竞态
             .sheet(item: $editingAct) { act in
-                CardEditorSheet(act: act, store: store).presentationDetents([.fraction(0.8), .large])
+                CardEditorSheet(act: act, store: store)
             }
             .alert(isPresented: Binding(get: { errorMsg != nil }, set: { if !$0 { errorMsg = nil } })) {
                 Alert(title: Text(errorMsg ?? ""))
             }
             // 活动删除确认（iOS17：titleVisibility 需在 presenting 之前）
-            .confirmationDialog(
-                "确认删除该活动？",
-                isPresented: Binding(
-                    get: { confirmDeleteActivity != nil },
-                    set: { if !$0 { confirmDeleteActivity = nil } }
-                ),
-                titleVisibility: .visible,
-                presenting: confirmDeleteActivity
-            ) { act in
-                Button("删除", role: .destructive) {
-                    store.deleteActivity(act)
-                    HapticsService.success()
-                }
-            } message: { act in
-                Text(act.name ?? "")
+            .actionSheet(isPresented: Binding(
+                get: { confirmDeleteActivity != nil },
+                set: { if !$0 { confirmDeleteActivity = nil } }
+            )) {
+                ActionSheet(
+                    title: Text("确认删除该活动？"),
+                    message: Text(confirmDeleteActivity?.name ?? ""),
+                    buttons: [
+                        .destructive(Text("删除")) {
+                            if let act = confirmDeleteActivity {
+                                store.deleteActivity(act)
+                                HapticsService.success()
+                            }
+                        },
+                        .cancel()
+                    ]
+                )
             }
         }
     }
@@ -78,7 +81,7 @@ struct TimelineView: View {
             // 时间标签
             Text(timeLabel)
                 .font(.caption)
-                .fontWeight(.medium)
+                .font(.caption)
                 .foregroundColor(.white)
                 .padding(.horizontal, 8)
                 .padding(.vertical, 4)
@@ -110,7 +113,7 @@ struct TimelineView: View {
                 HStack(spacing: 6) {
                     Text(AppConfig.hourLabel(atMinute: m))
                         .font(.caption)
-                        .foregroundStyle(.secondary)
+                        .foregroundColor(.secondary)
                         .padding(.vertical, 2)
                         .padding(.horizontal, 6)
                         .background(.ultraThinMaterial)
@@ -121,47 +124,18 @@ struct TimelineView: View {
                 .offset(y: y - 10) // 微调到线附近
             }
             
-            // 固定参照线：17:30 活动开始
-            let activityStartY = AppConfig.y(fromMinutes: AppConfig.activityStartTime)
-            ZStack {
-                // 参考线
-                Rectangle()
-                    .fill(Color.blue.opacity(0.7))
-                    .frame(width: width, height: 1)
-                    .position(x: width / 2, y: activityStartY)
-                
-                // 标签
-                Text("活动开始")
-                    .font(.caption)
-                    .fontWeight(.medium)
-                    .foregroundColor(.white)
-                    .padding(.horizontal, 8)
-                    .padding(.vertical, 4)
-                    .background(Color.blue)
-                    .clipShape(Capsule())
-                    .position(x: 60, y: activityStartY)
-            }
+            // 可拖放的参照线
+            DraggableReferenceLine(
+                referenceLinesManager: referenceLinesManager,
+                lineType: .activityStart,
+                width: width
+            )
             
-            // 固定参照线：22:00 睡觉时间
-            let bedtimeY = AppConfig.y(fromMinutes: AppConfig.bedtimeTime)
-            ZStack {
-                // 参考线
-                Rectangle()
-                    .fill(Color.purple.opacity(0.7))
-                    .frame(width: width, height: 1)
-                    .position(x: width / 2, y: bedtimeY)
-                
-                // 标签
-                Text("睡觉时间")
-                    .font(.caption)
-                    .fontWeight(.medium)
-                    .foregroundColor(.white)
-                    .padding(.horizontal, 8)
-                    .padding(.vertical, 4)
-                    .background(Color.purple)
-                    .clipShape(Capsule())
-                    .position(x: 60, y: bedtimeY)
-            }
+            DraggableReferenceLine(
+                referenceLinesManager: referenceLinesManager,
+                lineType: .bedtime,
+                width: width
+            )
         }
     }
 

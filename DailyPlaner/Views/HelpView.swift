@@ -149,7 +149,7 @@ struct InstructionView: View {
             HStack {
                 Text("\(step).")
                     .font(.headline)
-                    .fontWeight(.bold)
+                    .font(.headline)
                     .foregroundColor(.white)
                     .frame(width: 24, height: 24)
                     .background(Color.blue)

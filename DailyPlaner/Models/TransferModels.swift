@@ -1,15 +1,11 @@
 import SwiftUI
 import UniformTypeIdentifiers
 
-struct PresetTransfer: Codable, Transferable, Identifiable {
+struct PresetTransfer: Codable, Identifiable {
     let id: UUID
     let name: String
     let durationMin: Int
     let colorHex: String
-
-    static var transferRepresentation: some TransferRepresentation {
-        CodableRepresentation(contentType: .data)
-    }
 
     init(preset: ActivityPreset) {
         self.id = preset.id ?? UUID()
@@ -19,16 +15,12 @@ struct PresetTransfer: Codable, Transferable, Identifiable {
     }
 }
 
-struct ActivityTransfer: Codable, Transferable, Identifiable {
+struct ActivityTransfer: Codable, Identifiable {
     let id: UUID
     let name: String
     let durationMin: Int
     let colorHex: String
     let startMinFrom1700: Int
-
-    static var transferRepresentation: some TransferRepresentation {
-        CodableRepresentation(contentType: .data)
-    }
 
     init(activity: ScheduledActivity) {
         self.id = activity.id ?? UUID()

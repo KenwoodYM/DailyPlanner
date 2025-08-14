@@ -30,7 +30,7 @@ struct PresetEditorSheet: View {
                         Text("时长")
                         Spacer()
                         Text("\(durationMin) 分钟")
-                            .foregroundStyle(.secondary)
+                            .foregroundColor(.secondary)
                         Slider(
                             value: Binding(
                                 get: { Double(durationMin) },

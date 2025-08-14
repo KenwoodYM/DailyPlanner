@@ -29,7 +29,7 @@ struct AddPresetSheet: View {
                         Text("时长")
                         Spacer()
                         Text("\(durationInt) 分钟")
-                            .foregroundStyle(.secondary)
+                            .foregroundColor(.secondary)
                         Slider(
                             value: $durationValue,
                             in: Double(AppConfig.minDuration)...Double(AppConfig.maxDuration),

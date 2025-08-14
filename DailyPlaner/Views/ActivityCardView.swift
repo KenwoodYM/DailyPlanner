@@ -35,7 +35,7 @@ struct ActivityCardView: View {
         }
         // 明确卡片的布局边界，便于 overlay 精准定位左右上角按钮
         .frame(width: cardWidth, height: cardHeight, alignment: .topLeading)
-        // 使用 draggable 替代手势，参照左侧拖拽方式
+        // 使用 onDrag 替代 draggable
         .modifier(ActivityDraggableModifier(
             enabled: !isDeleteMode && onDragMove != nil,
             activity: act,
@@ -55,7 +55,7 @@ struct ActivityCardView: View {
                             .font(.system(size: 14, weight: .semibold))
                             .foregroundColor(.blue)
                             .padding(4)
-                            .background(.thinMaterial, in: Circle())
+                            .background(.ultraThinMaterial, in: Circle())
                     }
                     .buttonStyle(.plain)
                     // 删除
@@ -65,11 +65,12 @@ struct ActivityCardView: View {
                         Image(systemName: "trash.circle.fill")
                             //.font(.title2)
                             .font(.system(size: 14))
-                            .foregroundStyle(.red)
+                            .foregroundColor(.red)
                             .background(Circle().fill(Color.white.opacity(0.001)))
                     }
                     .buttonStyle(.plain)
                 }
+                .padding(4)
                 .offset(x: -10, y: -10)
             }
         }
@@ -141,15 +142,23 @@ struct ActivityCardView: View {
     @ViewBuilder
     private func miniCardContent(isCompact: Bool) -> some View {
         HStack(alignment: .top, spacing: isCompact ? 2 : 4) {
-            Text(act.name ?? "")
-                .font(isCompact ? .caption2.weight(.semibold) : .subheadline.weight(.semibold))
-                .lineLimit(1)
-                .strikethrough(act.completed, color: .primary.opacity(0.8))
-                .offset(y: -5)
+            ZStack {
+                Text(act.name ?? "")
+                    .font(isCompact ? .caption2.weight(.semibold) : .subheadline.weight(.semibold))
+                    .lineLimit(1)
+                    .offset(y: -5)
+                
+                if act.completed {
+                    Rectangle()
+                        .fill(Color.primary.opacity(0.8))
+                        .frame(height: 1)
+                        .padding(.horizontal, 2)
+                }
+            }
             
             Text("\(act.durationMin) 分钟")
                 .font(.caption)
-                .foregroundStyle(.secondary)
+                .foregroundColor(.secondary)
             
             Spacer(minLength: 0)
         }
@@ -159,11 +168,19 @@ struct ActivityCardView: View {
     @ViewBuilder
     private func compactCardContent(isCompact: Bool) -> some View {
         VStack(alignment: .leading, spacing: isCompact ? 2 : 4) {
-            Text(act.name ?? "")
-                .font(isCompact ? .caption2.weight(.semibold) : .subheadline.weight(.semibold))
-                .lineLimit(1)
-                .strikethrough(act.completed, color: .primary.opacity(0.8))
-                .offset(y: -5)
+            ZStack {
+                Text(act.name ?? "")
+                    .font(isCompact ? .caption2.weight(.semibold) : .subheadline.weight(.semibold))
+                    .lineLimit(1)
+                    .offset(y: -5)
+                
+                if act.completed {
+                    Rectangle()
+                        .fill(Color.primary.opacity(0.8))
+                        .frame(height: 1)
+                        .padding(.horizontal, 2)
+                }
+            }
             
             Spacer(minLength: 0)
         }
@@ -173,22 +190,30 @@ struct ActivityCardView: View {
     @ViewBuilder
     private func normalCardContent(isCompact: Bool) -> some View {
         VStack(alignment: .leading, spacing: isCompact ? 2 : 4) {
-            Text(act.name ?? "")
-                .font(isCompact ? .caption2.weight(.semibold) : .subheadline.weight(.semibold))
-                .lineLimit(1)
-                .strikethrough(act.completed, color: .primary.opacity(0.8))
+            ZStack {
+                Text(act.name ?? "")
+                    .font(isCompact ? .caption2.weight(.semibold) : .subheadline.weight(.semibold))
+                    .lineLimit(1)
+                
+                if act.completed {
+                    Rectangle()
+                        .fill(Color.primary.opacity(0.8))
+                        .frame(height: 1)
+                        .padding(.horizontal, 2)
+                }
+            }
             
             Spacer(minLength: 0)
             
             Text("\(act.durationMin) 分钟")
                 .font(.caption)
-                .foregroundStyle(.secondary)
+                .foregroundColor(.secondary)
         }
         .padding(isCompact ? 4 : textPadding)
     }
 }
 
-// MARK: - 新的拖拽修饰符，参照左侧拖拽方式
+// MARK: - 新的拖拽修饰符，使用 onDrag 替代 draggable
 private struct ActivityDraggableModifier: ViewModifier {
     let enabled: Bool
     let activity: ScheduledActivity
@@ -201,8 +226,6 @@ private struct ActivityDraggableModifier: ViewModifier {
     func body(content: Content) -> some View {
         if enabled {
             content
-                    .opacity(1.0) // 拖动时不隐藏原卡片
-                .animation(.easeInOut(duration: 0.1), value: isDragging)
                 .onTapGesture {
                     // 确保任何点击都会重置拖拽状态
                     if isDragging {
@@ -210,42 +233,20 @@ private struct ActivityDraggableModifier: ViewModifier {
                         onDragStateChange?(false)
                     }
                 }
-                .draggable(ActivityTransfer(activity: activity)) {
-                    // 拖拽预览（保持与原始卡片一致的样式）
-                    RoundedRectangle(cornerRadius: 12)
-                        .fill(Color(hex: activity.colorHex ?? "#FFB6C1") ?? Color.gray.opacity(0.3))
-                        .overlay(
-                            RoundedRectangle(cornerRadius: 12)
-                                .stroke(Color(.separator), lineWidth: 0.5)
-                        )
-                        .frame(width: 120, height: 60) // 保持与现有预览相同的固定尺寸
-                        .overlay(
-                            // 预览内容：显示名称和时长，使其更像实际卡片
-                            VStack(spacing: 2) {
-                                Text(activity.name ?? "")
-                                    .foregroundColor(.primary)
-                                    .font(.subheadline.weight(.semibold))
-                                    .lineLimit(1)
-                                Text("\(activity.durationMin) 分钟")
-                                    .foregroundColor(.secondary)
-                                    .font(.caption)
-                            }
-                            .padding(6)
-                        )
-                        .allowsHitTesting(false) // 禁用拖拽预览的交互，避免干扰
-                        .onAppear {
-                            // 预览出现=开始拖拽，隐藏源视图并透传状态
-                            isDragging = true
-                            onDragStateChange?(true)
-                            HapticsService.lightImpact()
-                        }
-                        .onDisappear {
-                            // 预览消失=结束拖拽，恢复源视图并透传状态
-                            DispatchQueue.main.async {
-                                isDragging = false
-                                onDragStateChange?(false)
-                            }
-                        }
+                .onDrag {
+                    isDragging = true
+                    onDragStateChange?(true)
+                    HapticsService.lightImpact()
+                    // 发送通知，让 TimelineView 知道开始拖拽
+                    let transfer = ActivityTransfer(activity: activity)
+                    NotificationCenter.default.post(name: NSNotification.Name("ActivityDragStarted"), object: transfer)
+                    let data = try! JSONEncoder().encode(transfer)
+                    let itemProvider = NSItemProvider()
+                    itemProvider.registerDataRepresentation(forTypeIdentifier: UTType.data.identifier, visibility: .all) { completion in
+                        completion(data, nil)
+                        return nil
+                    }
+                    return itemProvider
                 }
                 .onReceive(NotificationCenter.default.publisher(for: NSNotification.Name("ActivityDragEnded"))) { _ in
                     // 确保拖拽结束时重置状态

@@ -56,7 +56,6 @@ struct TimePlannerRootView: View {
                 )
                 .datePickerStyle(.graphical)
                 .padding()
-                .presentationDetents([.medium, .large])
             }
             .sheet(isPresented: $showAbout) {
                 AboutView()
@@ -77,14 +76,14 @@ struct TimePlannerRootView: View {
                 Group {
                     if isEditingTitle {
                         TextField("标题", text: $customTitle)
-                            .font(.title3).bold()
+                            .font(.title3)
                             .textFieldStyle(RoundedBorderTextFieldStyle())
                             .onSubmit {
                                 isEditingTitle = false
                             }
                     } else {
                         Text(customTitle)
-                            .font(.title3).bold()
+                            .font(.title3)
                             .onTapGesture {
                                 isEditingTitle = true
                             }
@@ -94,7 +93,7 @@ struct TimePlannerRootView: View {
 
                 if store.hadConflictBefore {
                     Text("冲突进行中")
-                        .font(.caption).bold()
+                        .font(.caption)
                         .padding(.horizontal, 8)
                         .padding(.vertical, 4)
                         .background(Color.orange.opacity(0.2))
@@ -131,11 +130,13 @@ struct TimePlannerRootView: View {
                 Button(action: { showDatePicker = true }) {
                     HStack(spacing: 6) {
                         Text(DateHelper.formatYYYYMMDD(store.day))
-                            .font(.headline)
+                            .font(.subheadline) // 使用较小的字体
+                            .lineLimit(1) // 确保不换行
                         Image(systemName: "calendar")
-                            .font(.headline)
+                            .font(.subheadline) // 使用较小的字体
                     }
                     .frame(minWidth: 44, minHeight: 44)
+                    .fixedSize() // 防止自动调整大小
                 }
                 .buttonStyle(.plain)
 

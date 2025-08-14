@@ -6,7 +6,6 @@ struct HeaderView: View {
     var body: some View {
         Text(title)
             .font(.largeTitle)
-            .fontWeight(.bold)
             .padding(.bottom, 7)
     }
 }
@@ -24,7 +23,6 @@ struct ContentSection<Content: View>: View {
         VStack(alignment: .leading, spacing: 8) {
             Text(title)
                 .font(.headline)
-                .fontWeight(.semibold)
             
             content
                 .font(.body)

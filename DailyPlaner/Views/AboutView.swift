@@ -18,7 +18,6 @@ struct AboutView: View {
                         VStack(alignment: .leading) {
                             Text("亲子时间规划师")
                                 .font(.title)
-                                .fontWeight(.bold)
                             Text("拒绝打骂吼，改善亲子关系")
                                 .font(.subheadline)
                                 .foregroundColor(.secondary)
@@ -92,7 +91,7 @@ struct SectionHeader: View {
     var body: some View {
         Text(title)
             .font(.headline)
-            .fontWeight(.semibold)
+            .font(.headline)
             .padding(.top, 10)
     }
 }

@@ -73,8 +73,16 @@ struct CardEditorSheet: View {
             .alert(isPresented: Binding(get: { errorMsg != nil }, set: { if !$0 { errorMsg = nil } })) {
                 Alert(title: Text(errorMsg ?? ""))
             }
-            .confirmationDialog("确认删除该活动？", isPresented: $showDeleteConfirm, titleVisibility: .visible) {
-                Button("删除", role: .destructive, action: deleteAct)
+            .actionSheet(isPresented: $showDeleteConfirm) {
+                ActionSheet(
+                    title: Text("确认删除该活动？"),
+                    buttons: [
+                        .destructive(Text("删除")) {
+                            deleteAct()
+                        },
+                        .cancel()
+                    ]
+                )
             }
         }
         

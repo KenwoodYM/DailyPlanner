@@ -22,22 +22,25 @@ struct CardSidebar: View {
     var body: some View {
         VStack(spacing: 8) {
             // 标题 + 编辑模式开关 + 添加按钮
-            HStack(spacing: 8) {
+            HStack(spacing: 4) {
                 Text("预设卡片")
                     .font(.headline)
                     .lineLimit(1)
+                    .minimumScaleFactor(0.8) // 允许字体缩小以适应空间
                 Spacer()
                 // 编辑模式开关（根据模式显示不同图标）
                 Button {
-                    withAnimation(.easeInOut(duration: 0.15)) {
+                    withAnimation(.easeIn(duration: 0.15)) {
+                   
                         store.deleteMode.toggle()
                     }
                     HapticsService.lightImpact()
                 } label: {
-                    Image(systemName: store.deleteMode ? "arrow.uturn.left.circle.fill" : "square.and.pencil.circle")
-                        .foregroundColor(store.deleteMode ? .blue : .secondary)
+                  //  Image(systemName: store.deleteMode ? "arrow.uturn.left.circle.fill" : "square.and.pencil.circle")
+                    Image(systemName: store.deleteMode ? "arrow.uturn.left.circle.fill" : "square.and.pencil")
+                          .foregroundColor(store.deleteMode ? .blue : .secondary)
                         .font(.title3)
-                        .frame(width: 44, height: 44)
+                        .frame(width: 40, height: 40) // 减小按钮尺寸
                         .accessibilityLabel(store.deleteMode ? "退出编辑模式" : "进入编辑模式")
                 }
                 // 添加按钮（打开添加面板）
@@ -47,11 +50,11 @@ struct CardSidebar: View {
                     Image(systemName: "plus.circle.fill")
                         .font(.title3)
                         .foregroundColor(.blue)
-                        .frame(width: 44, height: 44)
+                        .frame(width: 40, height: 40) // 减小按钮尺寸
                         .accessibilityLabel("添加卡片")
                 }
             }
-            .padding(.horizontal, 12)
+            .padding(.horizontal, 8) // 减小水平内边距
             .padding(.top, 12)
 
             ScrollView {

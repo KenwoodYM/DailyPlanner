@@ -201,8 +201,15 @@ private struct ActivityDraggableModifier: ViewModifier {
     func body(content: Content) -> some View {
         if enabled {
             content
-                .opacity(isDragging ? 0.0 : 1.0) // 拖动时隐藏原卡片
+                    .opacity(1.0) // 拖动时不隐藏原卡片
                 .animation(.easeInOut(duration: 0.1), value: isDragging)
+                .onTapGesture {
+                    // 确保任何点击都会重置拖拽状态
+                    if isDragging {
+                        isDragging = false
+                        onDragStateChange?(false)
+                    }
+                }
                 .draggable(ActivityTransfer(activity: activity)) {
                     // 拖拽预览（保持与原始卡片一致的样式）
                     RoundedRectangle(cornerRadius: 12)
@@ -234,9 +241,25 @@ private struct ActivityDraggableModifier: ViewModifier {
                         }
                         .onDisappear {
                             // 预览消失=结束拖拽，恢复源视图并透传状态
-                            isDragging = false
-                            onDragStateChange?(false)
+                            DispatchQueue.main.async {
+                                isDragging = false
+                                onDragStateChange?(false)
+                            }
                         }
+                }
+                .onReceive(NotificationCenter.default.publisher(for: NSNotification.Name("ActivityDragEnded"))) { _ in
+                    // 确保拖拽结束时重置状态
+                    DispatchQueue.main.async {
+                        isDragging = false
+                        onDragStateChange?(false)
+                    }
+                }
+                .onAppear {
+                    // 确保初始状态正确
+                    if isDragging {
+                        isDragging = false
+                        onDragStateChange?(false)
+                    }
                 }
         } else {
             content

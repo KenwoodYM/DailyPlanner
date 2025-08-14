@@ -23,7 +23,7 @@ extension ActivityPreset {
     static func validate(name: String, duration: Int, colorHex: String) -> Bool {
         return !name.isEmpty && 
                name.count <= 10 && 
-               duration >= 15 && 
+               duration >= 5 && 
                duration <= 120 && 
                !colorHex.isEmpty
     }
@@ -36,7 +36,7 @@ extension ScheduledActivity {
                name.count <= 10 && 
                start >= 0 && 
                start <= 450 && // 16:30-24:00 = 7.5小时 = 450分钟
-               duration >= 15 && 
+               duration >= 5 && 
                duration <= 120 && 
                !colorHex.isEmpty
     }

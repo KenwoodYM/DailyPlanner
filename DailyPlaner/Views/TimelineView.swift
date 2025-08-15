@@ -6,6 +6,7 @@ struct TimelineView: View {
     @StateObject private var referenceLinesManager = ReferenceLinesManager.shared
     @State private var editingAct: ScheduledActivity?
     @State private var confirmDeleteActivity: ScheduledActivity?
+    @State private var showDeleteConfirmation = false
     @State private var errorMsg: String?
     @State private var dragGuideY: CGFloat? = nil // 拖拽辅助线位置
     @State private var anyDragging: Bool = false  // 新增：全局拖动态
@@ -42,24 +43,58 @@ struct TimelineView: View {
             .alert(isPresented: Binding(get: { errorMsg != nil }, set: { if !$0 { errorMsg = nil } })) {
                 Alert(title: Text(errorMsg ?? ""))
             }
-            // 活动删除确认（iOS17：titleVisibility 需在 presenting 之前）
-            .actionSheet(isPresented: Binding(
-                get: { confirmDeleteActivity != nil },
-                set: { if !$0 { confirmDeleteActivity = nil } }
-            )) {
-                ActionSheet(
-                    title: Text("确认删除该活动？"),
-                    message: Text(confirmDeleteActivity?.name ?? ""),
-                    buttons: [
-                        .destructive(Text("删除")) {
-                            if let act = confirmDeleteActivity {
-                                store.deleteActivity(act)
-                                HapticsService.success()
+            // 活动删除确认（根据iOS版本使用不同的API）
+            .background {
+                if #available(iOS 16.0, *) {
+                    // iOS 16及以上使用confirmationDialog
+                    Color.clear
+                        .confirmationDialog(
+                            Text("确认删除该活动？"),
+                            isPresented: $showDeleteConfirmation
+                        ) {
+                            Button("删除", role: .destructive) {
+                                if let act = confirmDeleteActivity {
+                                    print("执行删除操作 - 活动: \(act.name ?? "未知")")
+                                    store.deleteActivity(act)
+                                    HapticsService.success()
+                                }
+                                // 重置状态
+                                confirmDeleteActivity = nil
+                                print("删除操作完成")
                             }
-                        },
-                        .cancel()
-                    ]
-                )
+                            Button("取消", role: .cancel) {
+                                // 重置状态
+                                confirmDeleteActivity = nil
+                            }
+                        } message: {
+                            Text(confirmDeleteActivity?.name ?? "")
+                        }
+                } else {
+                    // iOS 15使用actionSheet
+                    Color.clear
+                        .actionSheet(isPresented: $showDeleteConfirmation) {
+                            ActionSheet(
+                                title: Text("确认删除该活动？"),
+                                message: Text(confirmDeleteActivity?.name ?? ""),
+                                buttons: [
+                                    .destructive(Text("删除")) {
+                                        if let act = confirmDeleteActivity {
+                                            print("执行删除操作 - 活动: \(act.name ?? "未知")")
+                                            store.deleteActivity(act)
+                                            HapticsService.success()
+                                        }
+                                        // 重置状态
+                                        confirmDeleteActivity = nil
+                                        print("删除操作完成")
+                                    },
+                                    .cancel({
+                                        // 重置状态
+                                        confirmDeleteActivity = nil
+                                    })
+                                ]
+                            )
+                        }
+                }
             }
         }
     }
@@ -192,7 +227,11 @@ struct TimelineView: View {
                         dragGuideY = guideY
                     },
                     onRequestDelete: {
+                        print("TimelineView 收到删除请求 - 活动: \(act.name ?? "未知")")
                         confirmDeleteActivity = act
+                        showDeleteConfirmation = true
+                        print("confirmDeleteActivity 已设置为: \(confirmDeleteActivity?.name ?? "nil")")
+                        print("showDeleteConfirmation 已设置为: true")
                     },
                     isDeleteMode: store.deleteMode,
                     isGlobalDragging: anyDragging,

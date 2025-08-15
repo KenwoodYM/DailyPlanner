@@ -60,6 +60,7 @@ struct ActivityCardView: View {
                     .buttonStyle(.plain)
                     // 删除
                     Button {
+                        print("删除按钮被点击 - 活动: \(act.name ?? "未知")")
                         onRequestDelete?()
                     } label: {
                         Image(systemName: "trash.circle.fill")

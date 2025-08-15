@@ -7,6 +7,7 @@ struct CardSidebar: View {
     @State private var showingAddPreset = false
     @State private var errorMsg: String?
     @State private var confirmDeletePreset: ActivityPreset?
+    @State private var showDeletePresetConfirmation = false
     @State private var editingPreset: ActivityPreset?
 
     private var itemSize: CGSize {
@@ -88,24 +89,54 @@ struct CardSidebar: View {
             ))
         }
         // 预设删除确认
-        .actionSheet(isPresented: Binding(
-            get: { confirmDeletePreset != nil },
-            set: { if !$0 { confirmDeletePreset = nil } }
-        )) {
-            ActionSheet(
-                title: Text("确认删除该预设？"),
-                message: Text(confirmDeletePreset?.name ?? ""),
-                buttons: [
-                    .destructive(Text("删除")) {
-                        if let preset = confirmDeletePreset {
-                            store.deletePreset(preset)
-                            HapticsService.success()
+        .background {
+                if #available(iOS 16.0, *) {
+                    // iOS 16及以上使用confirmationDialog
+                    Color.clear
+                        .confirmationDialog(
+                            Text("确认删除该预设？"),
+                            isPresented: $showDeletePresetConfirmation
+                        ) {
+                            Button("删除", role: .destructive) {
+                                if let preset = confirmDeletePreset {
+                                    store.deletePreset(preset)
+                                    HapticsService.success()
+                                }
+                                // 重置状态
+                                confirmDeletePreset = nil
+                            }
+                            Button("取消", role: .cancel) {
+                                // 重置状态
+                                confirmDeletePreset = nil
+                            }
+                        } message: {
+                            Text(confirmDeletePreset?.name ?? "")
                         }
-                    },
-                    .cancel()
-                ]
-            )
-        }
+                } else {
+                    // iOS 15使用actionSheet
+                    Color.clear
+                        .actionSheet(isPresented: $showDeletePresetConfirmation) {
+                            ActionSheet(
+                                title: Text("确认删除该预设？"),
+                                message: Text(confirmDeletePreset?.name ?? ""),
+                                buttons: [
+                                    .destructive(Text("删除")) {
+                                        if let preset = confirmDeletePreset {
+                                            store.deletePreset(preset)
+                                            HapticsService.success()
+                                        }
+                                        // 重置状态
+                                        confirmDeletePreset = nil
+                                    },
+                                    .cancel({
+                                        // 重置状态
+                                        confirmDeletePreset = nil
+                                    })
+                                ]
+                            )
+                        }
+                }
+            }
     }
 
     @ViewBuilder
@@ -153,16 +184,17 @@ struct CardSidebar: View {
                             .buttonStyle(.plain)
                             
                             // 删除按钮
-                            Button {
-                                confirmDeletePreset = preset
-                            } label: {
-                                Image(systemName: "trash.circle.fill")
-                                    .foregroundColor(.red)
-                                    .font(.system(size: 14))
-                                    .background(Circle().fill(Color.white.opacity(0.001)))
-                                    .accessibilityLabel("删除预设 \(preset.name ?? "")")
-                            }
-                            .buttonStyle(.plain)
+                    Button(action: {
+                        confirmDeletePreset = preset
+                        showDeletePresetConfirmation = true
+                    }) {
+                        Image(systemName: "trash.circle.fill")
+                            .font(.system(size: 14))
+                            .foregroundColor(.red)
+                            .background(Circle().fill(Color.white.opacity(0.001)))
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("删除预设 \(preset.name ?? "")")
                         }
                         .padding(4)
                         .offset(x: -10, y: -10)

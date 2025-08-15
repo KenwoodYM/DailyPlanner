@@ -38,12 +38,25 @@ final class TimePlannerStore: ObservableObject {
     }
 
     func loadPresets() {
-        guard let context else { return }
+        guard let context else { 
+            #if DEBUG
+            print("loadPresets failed: no context")
+            #endif
+            return 
+        }
+        
+        #if DEBUG
+        print("Loading presets")
+        #endif
+        
         let request: NSFetchRequest<ActivityPreset> = ActivityPreset.fetchRequest()
         request.sortDescriptors = [NSSortDescriptor(key: "sortIndex", ascending: true)]
         
         do {
             presets = try context.fetch(request)
+            #if DEBUG
+            print("Loaded \(presets.count) presets")
+            #endif
         } catch {
             #if DEBUG
             print("loadPresets error: \(error)")
@@ -54,10 +67,23 @@ final class TimePlannerStore: ObservableObject {
 
     // 删除预设（不影响既有活动）
     func deletePreset(_ preset: ActivityPreset) {
-        guard let context else { return }
+        guard let context else { 
+            #if DEBUG
+            print("deletePreset failed: no context")
+            #endif
+            return 
+        }
+        
+        #if DEBUG
+        print("Deleting preset: \(preset.name ?? "Unknown")")
+        #endif
+        
         context.delete(preset)
         do {
             try context.save()
+            #if DEBUG
+            print("Preset deleted successfully, reloading presets")
+            #endif
             loadPresets()
         } catch {
             #if DEBUG
@@ -100,8 +126,17 @@ final class TimePlannerStore: ObservableObject {
     }
 
     func loadActivities(for day: Date) {
-        guard let context else { return }
+        guard let context else { 
+            #if DEBUG
+            print("loadActivities failed: no context")
+            #endif
+            return 
+        }
         let d = DateHelper.startOfLocalDay(day)
+        
+        #if DEBUG
+        print("Loading activities for day: \(d)")
+        #endif
         
         let request: NSFetchRequest<ScheduledActivity> = ScheduledActivity.fetchRequest()
         request.predicate = NSPredicate(format: "day == %@", d as CVarArg)
@@ -109,6 +144,9 @@ final class TimePlannerStore: ObservableObject {
         
         do {
             activities = try context.fetch(request)
+            #if DEBUG
+            print("Loaded \(activities.count) activities")
+            #endif
         } catch {
             #if DEBUG
             print("loadActivities error: \(error)")
@@ -186,10 +224,23 @@ final class TimePlannerStore: ObservableObject {
     }
 
     func deleteActivity(_ act: ScheduledActivity) {
-        guard let context else { return }
+        guard let context else { 
+            #if DEBUG
+            print("deleteActivity failed: no context")
+            #endif
+            return 
+        }
+        
+        #if DEBUG
+        print("Deleting activity: \(act.name ?? "Unknown")")
+        #endif
+        
         context.delete(act)
         do {
             try context.save()
+            #if DEBUG
+            print("Activity deleted successfully, reloading activities")
+            #endif
             loadActivities(for: day)
         } catch {
             #if DEBUG

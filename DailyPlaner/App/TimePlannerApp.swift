@@ -31,6 +31,7 @@ struct TimePlannerRootBootstrapView: View {
                 store.attach(context: context)
                 store.reloadAll()
             }
+            .landscapeSupport() // 自动处理小屏幕设备的横屏显示
     }
 }
 

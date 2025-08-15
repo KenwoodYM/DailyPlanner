@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 // 强制横屏修饰符
 struct ForceLandscapeModifier: ViewModifier {
@@ -10,6 +11,14 @@ struct ForceLandscapeModifier: ViewModifier {
                 if orientationManager.isSmallScreenDevice {
                     // 强制横屏
                     UIDevice.current.setValue(UIInterfaceOrientation.landscapeLeft.rawValue, forKey: "orientation")
+                    UIViewController.attemptRotationToDeviceOrientation()
+                }
+            }
+            .onChange(of: orientationManager.isSmallScreenDevice) { isSmall in
+                if isSmall {
+                    // 强制横屏
+                    UIDevice.current.setValue(UIInterfaceOrientation.landscapeLeft.rawValue, forKey: "orientation")
+                    UIViewController.attemptRotationToDeviceOrientation()
                 }
             }
     }

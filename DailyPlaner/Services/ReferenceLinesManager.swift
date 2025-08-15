@@ -2,7 +2,7 @@ import Foundation
 
 // 全局参照线设置
 struct GlobalReferenceLines: Codable {
-    var activityStartTime: Int  // 活动开始时间（相对16:30的分钟数）
+    var activityStartTime: Int  // 开始时间（相对16:30的分钟数）
     var bedtimeTime: Int        // 睡觉时间（相对16:30的分钟数）
     
     init(activityStartTime: Int = 60, bedtimeTime: Int = 330) {
@@ -23,7 +23,7 @@ class ReferenceLinesManager: ObservableObject {
     private static func loadFromUserDefaults() -> GlobalReferenceLines {
         guard let data = UserDefaults.standard.data(forKey: "GlobalReferenceLines"),
               let lines = try? JSONDecoder().decode(GlobalReferenceLines.self, from: data) else {
-            // 默认值：活动开始时间 17:30 (60分钟)，睡觉时间 22:00 (330分钟)
+            // 默认值：开始时间 17:30 (60分钟)，睡觉时间 22:00 (330分钟)
             return GlobalReferenceLines(activityStartTime: 60, bedtimeTime: 330)
         }
         return lines

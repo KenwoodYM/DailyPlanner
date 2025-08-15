@@ -79,8 +79,11 @@ struct ActivityCardView: View {
         .overlay(alignment: .topTrailing) {
             let isUltra = act.durationMin <= 5
             let isCompact = act.durationMin <= 15 && !isUltra
-            let size: CGFloat = isUltra ? 18 : (isCompact ? 20 : 26)
-            let iconSize: CGFloat = isUltra ? 10 : (isCompact ? 12 : 14)
+           
+            let size: CGFloat = 24 //isUltra ? 18 : (isCompact ? 20 : 26)
+           // let iconSize: CGFloat = isUltra ? 10 : (isCompact ? 12 : 14)
+            let iconSize: CGFloat = 15 // isUltra ? 10 : (isCompact ? 10 : 10)
+            
             Button {
                 onToggleComplete()
             } label: {
@@ -89,9 +92,11 @@ struct ActivityCardView: View {
                         .fill(Color.white.opacity(0.9))
                         .frame(width: size, height: size)
                         .shadow(radius: 0.5)
+                        .offset(y: isUltra ? -10 : (isCompact ? -5 : 0))
                     Image(systemName: act.completed ? "checkmark.circle.fill" : "circle")
                         .foregroundColor(act.completed ? .orange : .secondary)
                         .font(.system(size: iconSize, weight: .semibold))
+                        .offset(y: isUltra ? -10 : (isCompact ? -5 : 0))
                 }
             }
             .buttonStyle(.plain)
@@ -148,18 +153,21 @@ struct ActivityCardView: View {
                     .font(isCompact ? .caption2.weight(.semibold) : .subheadline.weight(.semibold))
                     .lineLimit(1)
                     .offset(y: -5)
-                
                 if act.completed {
                     Rectangle()
                         .fill(Color.primary.opacity(0.8))
                         .frame(height: 1)
                         .padding(.horizontal, 2)
+                        .offset(y: -5)
+                }
+                else{
+                   // Text("\(act.durationMin) 分钟")
+                     //    .font(.caption)
+                      //   .foregroundColor(.secondary)
                 }
             }
             
-            Text("\(act.durationMin) 分钟")
-                .font(.caption)
-                .foregroundColor(.secondary)
+         
             
             Spacer(minLength: 0)
         }
@@ -174,12 +182,12 @@ struct ActivityCardView: View {
                     .font(isCompact ? .caption2.weight(.semibold) : .subheadline.weight(.semibold))
                     .lineLimit(1)
                     .offset(y: -5)
-                
                 if act.completed {
                     Rectangle()
                         .fill(Color.primary.opacity(0.8))
                         .frame(height: 1)
                         .padding(.horizontal, 2)
+                        .offset(y: -5)
                 }
             }
             

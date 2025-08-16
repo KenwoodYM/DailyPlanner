@@ -141,9 +141,19 @@ struct TimelineView: View {
                     .position(x: width / 2, y: y)
             }
 
-            // 整点标签
-            ForEach(0...AppConfig.totalMinutes / 60, id: \.self) { idx in
-                let m = idx * 60
+            // 整点标签 - 只在真正的整点显示（17:00, 18:00等）
+            // 动态计算整点对应的分钟数（相对于起始时间16:30）
+            let startTotalMinutes = AppConfig.dayStartHour * 60 + AppConfig.dayStartMinute // 16:30 = 990分钟
+            let endTotalMinutes = AppConfig.dayEndHour * 60 // 24:00 = 1440分钟
+            
+            // 创建一个数组来存储整点时间对应的m值
+            let fullHourMinutes: [Int] = (0...AppConfig.totalMinutes).filter { m in
+                let totalMinutesFromMidnight = startTotalMinutes + m
+                let minute = totalMinutesFromMidnight % 60
+                return minute == 0 // 只保留整点时间
+            }
+            
+            ForEach(fullHourMinutes, id: \.self) { m in
                 let y = AppConfig.y(fromMinutes: m)
                 HStack(spacing: 6) {
                     Text(AppConfig.hourLabel(atMinute: m))

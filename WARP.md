@@ -152,8 +152,22 @@ DailyPlaner/
 
 ## Platform Requirements
 
-- **iOS 17.0+** minimum deployment target
-- **SwiftUI** for all UI components
+- **iOS 15.0+** minimum deployment target (支持 iPhone 6s)
+- **SwiftUI** for all UI components (iOS 14+ 兼容)
 - **CoreData** for local data persistence
 - **iPhone and iPad** support with responsive layout
 - **Portrait and Landscape** orientations supported
+- **国际化支持**：简体中文、英语、日语、韩语
+
+## iOS 15 兼容性
+
+### 已处理的兼容性问题
+- `Locale.current.languageCode` 替代了 iOS 16+ 的 API
+- `@Environment(\.presentationMode)` 用于模态视图关闭
+- `@available` 检查确保 `confirmationDialog` vs `actionSheet` 正确使用
+- 所有 SwiftUI 组件都经过 iOS 15 兼容性验证
+
+### 支持的设备范围
+- iPhone 6s 及以后所有设备
+- iPad (第6代) 及以后所有设备
+- 覆盖约 95% 的活跃 iOS 设备

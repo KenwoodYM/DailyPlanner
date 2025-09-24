@@ -4,7 +4,7 @@ import CoreData
 struct CardEditorSheet: View {
     let act: ScheduledActivity
     @ObservedObject var store: TimePlannerStore
-    @Environment(\.dismiss) private var dismiss
+    @Environment(\.presentationMode) var presentationMode
     @Environment(\.managedObjectContext) private var context
 
     @State private var name: String
@@ -69,7 +69,7 @@ struct CardEditorSheet: View {
             .navigationBarItems(
                 leading: HStack {
                     Button("取消") {
-                        dismiss()
+                        presentationMode.wrappedValue.dismiss()
                     }
                     Button("保存预设") { saveAsPreset() }
                 },
@@ -127,7 +127,7 @@ struct CardEditorSheet: View {
         switch store.updateActivity(act, newName: name, newStart: snappedStart, newDuration: snappedDuration, newColorHex: color) {
         case .success:
             HapticsService.success()
-            dismiss()
+            presentationMode.wrappedValue.dismiss()
         case .failure(let err):
             HapticsService.warning()
             errorMsg = (err as NSError).userInfo[NSLocalizedDescriptionKey] as? String ?? err.localizedDescription
@@ -137,7 +137,7 @@ struct CardEditorSheet: View {
     private func deleteAct() {
         
         store.deleteActivity(act)
-        dismiss()
+        presentationMode.wrappedValue.dismiss()
     }
 
     private func saveAsPreset() {

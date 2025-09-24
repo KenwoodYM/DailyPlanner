@@ -51,7 +51,8 @@ enum LocalizationService {
     
     /// 获取当前语言
     static var currentLanguage: SupportedLanguage {
-        let currentLanguageCode = Locale.current.language.languageCode?.identifier ?? "en"
+        // iOS 15 兼容的语言检测方式
+        let currentLanguageCode = Locale.current.languageCode ?? "en"
         return SupportedLanguage(rawValue: currentLanguageCode) ?? .english
     }
 }

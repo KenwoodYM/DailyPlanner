@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct LanguageSelectionView: View {
-    @Environment(\.dismiss) private var dismiss
+    @Environment(\.presentationMode) var presentationMode
     @AppStorage("selectedLanguage") private var selectedLanguage: String = "zh-Hans"
     
     var body: some View {
@@ -20,20 +20,16 @@ struct LanguageSelectionView: View {
                         
                         // 显示重启提示或重新加载应用
                         DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
-                            dismiss()
+                            presentationMode.wrappedValue.dismiss()
                         }
                     }
                 }
             }
             .navigationTitle("language".localized)
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .navigationBarTrailing) {
-                    Button("done".localized) {
-                        dismiss()
-                    }
-                }
-            }
+            .navigationBarItems(trailing: Button("done".localized) {
+                presentationMode.wrappedValue.dismiss()
+            })
         }
     }
 }

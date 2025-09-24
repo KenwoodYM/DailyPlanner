@@ -2,11 +2,15 @@ import SwiftUI
 
 struct TimePlannerRootView: View {
     @ObservedObject var store: TimePlannerStore
+    @ObservedObject private var localizationService = EmbeddedLocalizationService.shared
     @State private var showDatePicker = false
     @State private var isEditingTitle = false
-    @State private var customTitle = "app_title".localized
     @State private var showAbout = false
     @State private var showHelp = false
+    
+    private var customTitle: String {
+        localizationService.localized("app_title")
+    }
 
     var body: some View {
         GeometryReader { proxy in
@@ -47,7 +51,7 @@ struct TimePlannerRootView: View {
             }
             .sheet(isPresented: $showDatePicker) {
                 DatePicker(
-                    "choose_date".localized,
+                    localizationService.localized("choose_date"),
                     selection: Binding(
                         get: { store.day },
                         set: { store.day = DateHelper.startOfLocalDay($0) }
@@ -75,7 +79,7 @@ struct TimePlannerRootView: View {
             VStack(alignment: .leading, spacing: 6) {
                 Group {
                     if isEditingTitle {
-                        TextField("app_title".localized, text: $customTitle)
+                        TextField(localizationService.localized("app_title"), text: .constant(customTitle))
                             .font(.title3)
                             .textFieldStyle(RoundedBorderTextFieldStyle())
                             .onSubmit {
@@ -92,7 +96,7 @@ struct TimePlannerRootView: View {
                 .accessibilityHint(isEditingTitle ? "hint_tap_to_edit".localized : "hint_tap_to_edit".localized)
 
                 if store.hadConflictBefore {
-                    Text("conflict_status".localized)
+                    Text(localizationService.localized("conflict_status"))
                         .font(.caption)
                         .padding(.horizontal, 8)
                         .padding(.vertical, 4)

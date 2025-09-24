@@ -2,6 +2,7 @@ import SwiftUI
 
 struct AboutView: View {
     @Environment(\.presentationMode) var presentationMode
+    @ObservedObject private var localizationService = EmbeddedLocalizationService.shared
     
     let appVersion = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "Unknown"
     let buildNumber = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "Unknown"
@@ -18,9 +19,9 @@ struct AboutView: View {
                             .font(.largeTitle)
                             .foregroundColor(.blue)
                         VStack(alignment: .leading) {
-                            Text("app_title".localized)
+                            Text(localizationService.localized("app_title"))
                                 .font(.title)
-                            Text("app_description".localized)
+                            Text(localizationService.localized("app_description"))
                                 .font(.subheadline)
                                 .foregroundColor(.secondary)
                         }
@@ -41,11 +42,11 @@ struct AboutView: View {
                         .padding(.leading, 10)
                     
                     // Settings section
-                    SectionHeader(title: "settings".localized)
+                    SectionHeader(title: localizationService.localized("settings"))
                     VStack(spacing: 10) {
                         Button(action: { showLanguageSelection = true }) {
                             HStack {
-                                Label("language".localized, systemImage: "globe")
+                                Label(localizationService.localized("language"), systemImage: "globe")
                                 Spacer()
                                 Image(systemName: "chevron.right")
                                     .font(.caption)
@@ -94,9 +95,9 @@ struct AboutView: View {
                 }
                 .padding()
             }
-            .navigationTitle("about".localized)
+            .navigationTitle(localizationService.localized("about"))
             .navigationBarTitleDisplayMode(.inline)
-            .navigationBarItems(trailing: Button("done".localized) {
+            .navigationBarItems(trailing: Button(localizationService.localized("done")) {
                 presentationMode.wrappedValue.dismiss()
             })
             .sheet(isPresented: $showLanguageSelection) {

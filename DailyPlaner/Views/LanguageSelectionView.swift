@@ -2,7 +2,7 @@ import SwiftUI
 
 struct LanguageSelectionView: View {
     @Environment(\.presentationMode) var presentationMode
-    @AppStorage("selectedLanguage") private var selectedLanguage: String = "zh-Hans"
+    @ObservedObject private var localizationService = EmbeddedLocalizationService.shared
     
     var body: some View {
         NavigationView {
@@ -10,24 +10,19 @@ struct LanguageSelectionView: View {
                 ForEach(LocalizationService.SupportedLanguage.allCases, id: \.rawValue) { language in
                     LanguageRow(
                         language: language,
-                        isSelected: selectedLanguage == language.rawValue
+                        isSelected: localizationService.currentLanguage == language
                     ) {
-                        selectedLanguage = language.rawValue
+                        // 使用内嵌本地化服务进行语言切换
+                        localizationService.setLanguage(language)
                         
-                        // 设置应用语言
-                        UserDefaults.standard.set([language.rawValue], forKey: "AppleLanguages")
-                        UserDefaults.standard.synchronize()
-                        
-                        // 显示重启提示或重新加载应用
-                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
-                            presentationMode.wrappedValue.dismiss()
-                        }
+                        // 立即关闭页面，让用户看到语言切换效果
+                        presentationMode.wrappedValue.dismiss()
                     }
                 }
             }
-            .navigationTitle("language".localized)
+            .navigationTitle(localizationService.localized("language"))
             .navigationBarTitleDisplayMode(.inline)
-            .navigationBarItems(trailing: Button("done".localized) {
+            .navigationBarItems(trailing: Button(localizationService.localized("done")) {
                 presentationMode.wrappedValue.dismiss()
             })
         }

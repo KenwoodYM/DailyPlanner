@@ -1,0 +1,133 @@
+/* 
+   ja.lproj/Localizable.strings
+   Daily Planner - Japanese Localization
+*/
+
+// MARK: - App Basic Info
+"app_title" = "ファミリー時間プランナー";
+"app_description" = "親子の時間を効率的に計画する";
+
+// MARK: - Common Actions
+"ok" = "OK";
+"cancel" = "キャンセル";
+"save" = "保存";
+"delete" = "削除";
+"edit" = "編集";
+"add" = "追加";
+"done" = "完了";
+"close" = "閉じる";
+"back" = "戻る";
+"next" = "次へ";
+"previous" = "前へ";
+"confirm" = "確認";
+"retry" = "再試行";
+
+// MARK: - Navigation & Interface
+"help" = "ヘルプ";
+"about" = "概要";
+"settings" = "設定";
+"language" = "言語";
+"choose_date" = "日付を選択";
+"today" = "今日";
+"yesterday" = "昨日";
+"tomorrow" = "明日";
+
+// MARK: - Time Related
+"time" = "時刻";
+"duration" = "時間";
+"start_time" = "開始時刻";
+"end_time" = "終了時刻";
+"minutes" = "分";
+"hours" = "時間";
+
+// MARK: - Activity Management
+"activity" = "アクティビティ";
+"preset" = "プリセット";
+"create_activity" = "アクティビティ作成";
+"edit_activity" = "アクティビティ編集";
+"delete_activity" = "アクティビティ削除";
+"activity_name" = "アクティビティ名";
+"activity_completed" = "アクティビティ完了";
+"mark_completed" = "完了にする";
+"mark_uncompleted" = "未完了にする";
+
+// MARK: - Preset Management
+"create_preset" = "プリセット作成";
+"edit_preset" = "プリセット編集";
+"delete_preset" = "プリセット削除";
+"preset_name" = "プリセット名";
+"default_duration" = "デフォルト時間";
+"preset_color" = "プリセット色";
+
+// MARK: - Conflict Detection
+"conflict_status" = "競合が発生中";
+"no_conflict" = "競合なし";
+"conflict_detected" = "時間の競合を検出";
+
+// MARK: - Error Messages
+"error_name_empty" = "名前が空です";
+"error_name_too_long" = "名前は10文字以内で入力してください";
+"error_invalid_duration" = "時間は5分から270分の間で設定してください";
+"error_out_of_bounds" = "16:30-24:00の範囲外のため配置できません";
+"error_exceed_concurrency" = "配置不可：同じ時間に最大2つまでのアクティビティ";
+"error_multiple_clusters" = "配置不可：既存の重複を解決してから新しい重複を作成してください";
+"error_cluster_too_large" = "配置不可：1つの重複には最大2つまでのアクティビティ";
+"error_existing_conflict" = "配置不可：既存の重複を解決してから新しい重複を作成してください";
+
+// MARK: - Default Preset Activities
+"preset_homework" = "宿題時間";
+"preset_game" = "遊び時間";
+"preset_reading" = "読書時間";
+"preset_outdoor" = "外遊び";
+"preset_bedtime_story" = "寝る前の読み聞かせ";
+"preset_bath_time" = "お風呂時間";
+"preset_dinner" = "夕食時間";
+"preset_study" = "勉強時間";
+
+// MARK: - Help & Instructions
+"help_title" = "ヘルプ";
+"help_drag_drop" = "ドラッグ＆ドロップ";
+"help_drag_drop_desc" = "左のプリセットをタイムラインにドラッグしてアクティビティを作成";
+"help_edit_activity" = "アクティビティ編集";
+"help_edit_activity_desc" = "アクティビティカードをタップして内容を編集";
+"help_conflict_rules" = "競合ルール";
+"help_conflict_rules_desc" = "最大2つのアクティビティが重複可能、重複クラスターは1つまで";
+"help_time_snap" = "時間の調整";
+"help_time_snap_desc" = "すべてのアクティビティは自動的に5分間隔に調整されます";
+
+// MARK: - About Page
+"about_title" = "ファミリー時間プランナーについて";
+"about_version" = "バージョン";
+"about_description" = "家族向けの時間管理アプリ、親が仕事後の親子時間を計画するのを支援";
+"about_developer" = "開発者";
+"about_contact" = "連絡先";
+"about_privacy" = "プライバシーポリシー";
+"about_eula" = "利用規約";
+
+// MARK: - Device Orientation Tips
+"rotate_device" = "より良い体験のために端末を横向きにしてください";
+"landscape_recommended" = "横向きモードをお勧めします";
+
+// MARK: - Operation Tips
+"hint_drag_preset" = "プリセットをタイムラインにドラッグしてアクティビティを作成";
+"hint_tap_to_edit" = "タップして編集";
+"hint_long_press" = "長押しして編集モードに入る";
+"hint_swipe_delete" = "左にスワイプして削除";
+
+// MARK: - Status Information
+"loading" = "読み込み中...";
+"saving" = "保存中...";
+"deleting" = "削除中...";
+"no_activities" = "アクティビティなし";
+"no_presets" = "プリセットなし";
+
+// MARK: - Time Labels
+"time_16_30" = "16:30";
+"time_17_00" = "17:00";
+"time_18_00" = "18:00";
+"time_19_00" = "19:00";
+"time_20_00" = "20:00";
+"time_21_00" = "21:00";
+"time_22_00" = "22:00";
+"time_23_00" = "23:00";
+"time_24_00" = "24:00";

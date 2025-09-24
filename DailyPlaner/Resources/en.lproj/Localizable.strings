@@ -1,0 +1,133 @@
+/* 
+   en.lproj/Localizable.strings
+   Daily Planner - English Localization
+*/
+
+// MARK: - App Basic Info
+"app_title" = "Daily Planner";
+"app_description" = "Help parents plan quality parent-child time";
+
+// MARK: - Common Actions
+"ok" = "OK";
+"cancel" = "Cancel";
+"save" = "Save";
+"delete" = "Delete";
+"edit" = "Edit";
+"add" = "Add";
+"done" = "Done";
+"close" = "Close";
+"back" = "Back";
+"next" = "Next";
+"previous" = "Previous";
+"confirm" = "Confirm";
+"retry" = "Retry";
+
+// MARK: - Navigation & Interface
+"help" = "Help";
+"about" = "About";
+"settings" = "Settings";
+"language" = "Language";
+"choose_date" = "Choose Date";
+"today" = "Today";
+"yesterday" = "Yesterday";
+"tomorrow" = "Tomorrow";
+
+// MARK: - Time Related
+"time" = "Time";
+"duration" = "Duration";
+"start_time" = "Start Time";
+"end_time" = "End Time";
+"minutes" = "minutes";
+"hours" = "hours";
+
+// MARK: - Activity Management
+"activity" = "Activity";
+"preset" = "Preset";
+"create_activity" = "Create Activity";
+"edit_activity" = "Edit Activity";
+"delete_activity" = "Delete Activity";
+"activity_name" = "Activity Name";
+"activity_completed" = "Activity Completed";
+"mark_completed" = "Mark Completed";
+"mark_uncompleted" = "Mark Uncompleted";
+
+// MARK: - Preset Management
+"create_preset" = "Create Preset";
+"edit_preset" = "Edit Preset";
+"delete_preset" = "Delete Preset";
+"preset_name" = "Preset Name";
+"default_duration" = "Default Duration";
+"preset_color" = "Preset Color";
+
+// MARK: - Conflict Detection
+"conflict_status" = "Conflicts Active";
+"no_conflict" = "No Conflicts";
+"conflict_detected" = "Time Conflict Detected";
+
+// MARK: - Error Messages
+"error_name_empty" = "Name cannot be empty";
+"error_name_too_long" = "Name cannot exceed 10 characters";
+"error_invalid_duration" = "Duration must be between 5 and 270 minutes";
+"error_out_of_bounds" = "Cannot place outside 16:30-24:00 range";
+"error_exceed_concurrency" = "Cannot place: Maximum 2 activities at the same time";
+"error_multiple_clusters" = "Cannot place: Resolve existing overlaps first";
+"error_cluster_too_large" = "Cannot place: Maximum 2 activities per overlap";
+"error_existing_conflict" = "Cannot place: Resolve existing overlaps first";
+
+// MARK: - Default Preset Activities
+"preset_homework" = "Homework";
+"preset_game" = "Game Time";
+"preset_reading" = "Reading";
+"preset_outdoor" = "Outdoor Activity";
+"preset_bedtime_story" = "Bedtime Story";
+"preset_bath_time" = "Bath Time";
+"preset_dinner" = "Dinner Time";
+"preset_study" = "Study Time";
+
+// MARK: - Help & Instructions
+"help_title" = "Help";
+"help_drag_drop" = "Drag & Drop";
+"help_drag_drop_desc" = "Drag presets from sidebar to timeline to create activities";
+"help_edit_activity" = "Edit Activity";
+"help_edit_activity_desc" = "Tap activity cards to edit their content";
+"help_conflict_rules" = "Conflict Rules";
+"help_conflict_rules_desc" = "Maximum 2 overlapping activities, only one overlap cluster allowed";
+"help_time_snap" = "Time Alignment";
+"help_time_snap_desc" = "All activities automatically snap to 5-minute grid";
+
+// MARK: - About Page
+"about_title" = "About Daily Planner";
+"about_version" = "Version";
+"about_description" = "A time management app designed for families to help parents plan quality after-work parent-child time";
+"about_developer" = "Developer";
+"about_contact" = "Contact";
+"about_privacy" = "Privacy Policy";
+"about_eula" = "End User License Agreement";
+
+// MARK: - Device Orientation Tips
+"rotate_device" = "Please rotate device to landscape for better experience";
+"landscape_recommended" = "Landscape mode recommended";
+
+// MARK: - Operation Tips
+"hint_drag_preset" = "Drag presets to timeline to create activities";
+"hint_tap_to_edit" = "Tap to edit";
+"hint_long_press" = "Long press to enter edit mode";
+"hint_swipe_delete" = "Swipe left to delete";
+
+// MARK: - Status Information
+"loading" = "Loading...";
+"saving" = "Saving...";
+"deleting" = "Deleting...";
+"no_activities" = "No activities";
+"no_presets" = "No presets";
+
+// MARK: - Time Labels
+"time_16_30" = "4:30 PM";
+"time_17_00" = "5:00 PM";
+"time_18_00" = "6:00 PM";
+"time_19_00" = "7:00 PM";
+"time_20_00" = "8:00 PM";
+"time_21_00" = "9:00 PM";
+"time_22_00" = "10:00 PM";
+"time_23_00" = "11:00 PM";
+"time_24_00" = "12:00 AM";

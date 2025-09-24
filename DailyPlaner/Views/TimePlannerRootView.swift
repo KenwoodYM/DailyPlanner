@@ -4,7 +4,7 @@ struct TimePlannerRootView: View {
     @ObservedObject var store: TimePlannerStore
     @State private var showDatePicker = false
     @State private var isEditingTitle = false
-    @State private var customTitle = "亲子时间规划师"
+    @State private var customTitle = "app_title".localized
     @State private var showAbout = false
     @State private var showHelp = false
 
@@ -29,25 +29,25 @@ struct TimePlannerRootView: View {
 
                     Divider()
 
-                    // 时间轴区域
+                    // Timeline area
                     TimelineView(store: store)
                         .frame(width: timelineW)
                 }
                 .onDrop(of: [.data], isTargeted: .constant(false)) { providers, location in
-                    // 无论拖放操作是否成功，都发送通知以重置左右两侧卡片的拖拽状态
-                    // 这是为了确保拖拽状态被清理，避免原始卡片一直隐藏
+                    // Send notification to reset drag state regardless of drop success
+                    // This ensures drag state is cleaned up to avoid cards staying hidden
                     DispatchQueue.main.async {
                         NotificationCenter.default.post(name: NSNotification.Name("PresetDragEnded"), object: nil)
                         NotificationCenter.default.post(name: NSNotification.Name("ActivityDragEnded"), object: nil)
                     }
                     
-                    // 返回 false，允许子视图（如 TimelineView）中的其他 onDrop 修饰符继续处理此事件
+                    // Return false to allow child views (like TimelineView) to handle the drop event
                     return false
                 }
             }
             .sheet(isPresented: $showDatePicker) {
                 DatePicker(
-                    "选择日期",
+                    "choose_date".localized,
                     selection: Binding(
                         get: { store.day },
                         set: { store.day = DateHelper.startOfLocalDay($0) }
@@ -71,11 +71,11 @@ struct TimePlannerRootView: View {
 
     private var topBar: some View {
         HStack {
-            // 左侧：标题与冲突徽标
+            // Left: Title and conflict badge
             VStack(alignment: .leading, spacing: 6) {
                 Group {
                     if isEditingTitle {
-                        TextField("标题", text: $customTitle)
+                        TextField("app_title".localized, text: $customTitle)
                             .font(.title3)
                             .textFieldStyle(RoundedBorderTextFieldStyle())
                             .onSubmit {
@@ -89,10 +89,10 @@ struct TimePlannerRootView: View {
                             }
                     }
                 }
-                .accessibilityHint(isEditingTitle ? "点击返回完成编辑" : "点击可编辑标题")
+                .accessibilityHint(isEditingTitle ? "hint_tap_to_edit".localized : "hint_tap_to_edit".localized)
 
                 if store.hadConflictBefore {
-                    Text("冲突进行中")
+                    Text("conflict_status".localized)
                         .font(.caption)
                         .padding(.horizontal, 8)
                         .padding(.vertical, 4)
@@ -105,16 +105,16 @@ struct TimePlannerRootView: View {
 
             Spacer()
 
-            // 右侧：帮助、关于和日期导航（紧凑布局）
+            // Right: Help, About, and date navigation (compact layout)
             HStack(spacing: 8) {
-                // 帮助按钮
+                // Help button
                 Button(action: { showHelp = true }) {
                     Image(systemName: "questionmark.circle")
                         .frame(minWidth: 44, minHeight: 44)
                 }
                 .buttonStyle(.plain)
                 
-                // 关于按钮
+                // About button
                 Button(action: { showAbout = true }) {
                     Image(systemName: "info.circle")
                         .frame(minWidth: 44, minHeight: 44)
@@ -130,13 +130,13 @@ struct TimePlannerRootView: View {
                 Button(action: { showDatePicker = true }) {
                     HStack(spacing: 6) {
                         Text(DateHelper.formatYYYYMMDD(store.day))
-                            .font(.subheadline) // 使用较小的字体
-                            .lineLimit(1) // 确保不换行
+                            .font(.subheadline) // Use smaller font
+                            .lineLimit(1) // Ensure no line wrapping
                         Image(systemName: "calendar")
-                            .font(.subheadline) // 使用较小的字体
+                            .font(.subheadline) // Use smaller font
                     }
                     .frame(minWidth: 44, minHeight: 44)
-                    .fixedSize() // 防止自动调整大小
+                    .fixedSize() // Prevent automatic size adjustment
                 }
                 .buttonStyle(.plain)
 

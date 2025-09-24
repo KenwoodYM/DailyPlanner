@@ -1,0 +1,133 @@
+/* 
+   zh-Hans.lproj/Localizable.strings
+   亲子时间规划师 - 简体中文本地化
+*/
+
+// MARK: - App 基本信息
+"app_title" = "亲子时间规划师";
+"app_description" = "帮助家长合理规划亲子时间";
+
+// MARK: - 通用操作
+"ok" = "确定";
+"cancel" = "取消";
+"save" = "保存";
+"delete" = "删除";
+"edit" = "编辑";
+"add" = "添加";
+"done" = "完成";
+"close" = "关闭";
+"back" = "返回";
+"next" = "下一步";
+"previous" = "上一步";
+"confirm" = "确认";
+"retry" = "重试";
+
+// MARK: - 导航与界面
+"help" = "帮助";
+"about" = "关于";
+"settings" = "设置";
+"language" = "语言";
+"choose_date" = "选择日期";
+"today" = "今天";
+"yesterday" = "昨天";
+"tomorrow" = "明天";
+
+// MARK: - 时间相关
+"time" = "时间";
+"duration" = "时长";
+"start_time" = "开始时间";
+"end_time" = "结束时间";
+"minutes" = "分钟";
+"hours" = "小时";
+
+// MARK: - 活动管理
+"activity" = "活动";
+"preset" = "预设";
+"create_activity" = "创建活动";
+"edit_activity" = "编辑活动";
+"delete_activity" = "删除活动";
+"activity_name" = "活动名称";
+"activity_completed" = "活动已完成";
+"mark_completed" = "标记完成";
+"mark_uncompleted" = "取消完成";
+
+// MARK: - 预设管理
+"create_preset" = "创建预设";
+"edit_preset" = "编辑预设";
+"delete_preset" = "删除预设";
+"preset_name" = "预设名称";
+"default_duration" = "默认时长";
+"preset_color" = "预设颜色";
+
+// MARK: - 冲突检测
+"conflict_status" = "冲突进行中";
+"no_conflict" = "当前无冲突";
+"conflict_detected" = "检测到时间冲突";
+
+// MARK: - 错误消息
+"error_name_empty" = "名称不能为空";
+"error_name_too_long" = "名称不能超过10个字符";
+"error_invalid_duration" = "时长必须在5到270分钟之间";
+"error_out_of_bounds" = "超出16:30-24:00范围，无法放置";
+"error_exceed_concurrency" = "无法放置：同一时间最多允许2个活动";
+"error_multiple_clusters" = "无法放置：请先解决已有重叠，再创建新的重叠";
+"error_cluster_too_large" = "无法放置：单次重叠仅允许2个活动";
+"error_existing_conflict" = "无法放置：请先解决已有重叠，再创建新的重叠";
+
+// MARK: - 默认预设活动
+"preset_homework" = "作业时间";
+"preset_game" = "游戏时间";
+"preset_reading" = "阅读时间";
+"preset_outdoor" = "户外活动";
+"preset_bedtime_story" = "睡前故事";
+"preset_bath_time" = "洗澡时间";
+"preset_dinner" = "晚餐时间";
+"preset_study" = "学习时间";
+
+// MARK: - 帮助与说明
+"help_title" = "使用帮助";
+"help_drag_drop" = "拖放操作";
+"help_drag_drop_desc" = "从左侧预设区拖拽活动到时间轴来创建活动";
+"help_edit_activity" = "编辑活动";
+"help_edit_activity_desc" = "点击活动卡片可以编辑内容";
+"help_conflict_rules" = "冲突规则";
+"help_conflict_rules_desc" = "最多允许2个活动重叠，且只能有一个重叠区域";
+"help_time_snap" = "时间对齐";
+"help_time_snap_desc" = "所有活动会自动对齐到5分钟网格";
+
+// MARK: - 关于页面
+"about_title" = "关于亲子时间规划师";
+"about_version" = "版本";
+"about_description" = "专为家庭设计的时间管理应用，帮助家长合理规划下班后的亲子时光";
+"about_developer" = "开发者";
+"about_contact" = "联系方式";
+"about_privacy" = "隐私政策";
+"about_eula" = "用户协议";
+
+// MARK: - 设备方向提示
+"rotate_device" = "请旋转设备到横屏模式以获得更好的体验";
+"landscape_recommended" = "建议使用横屏模式";
+
+// MARK: - 操作提示
+"hint_drag_preset" = "拖拽预设到时间轴创建活动";
+"hint_tap_to_edit" = "点击可编辑";
+"hint_long_press" = "长按进入编辑模式";
+"hint_swipe_delete" = "左滑删除";
+
+// MARK: - 状态信息
+"loading" = "加载中...";
+"saving" = "保存中...";
+"deleting" = "删除中...";
+"no_activities" = "暂无活动";
+"no_presets" = "暂无预设";
+
+// MARK: - 时间标签
+"time_16_30" = "16:30";
+"time_17_00" = "17:00";
+"time_18_00" = "18:00";
+"time_19_00" = "19:00";
+"time_20_00" = "20:00";
+"time_21_00" = "21:00";
+"time_22_00" = "22:00";
+"time_23_00" = "23:00";
+"time_24_00" = "24:00";

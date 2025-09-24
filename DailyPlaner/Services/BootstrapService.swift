@@ -2,7 +2,7 @@ import Foundation
 import CoreData
 
 enum BootstrapService {
-    // 首启注入（仅当表为空）
+    // Bootstrap injection on first launch (only when table is empty)
     static func bootstrapIfNeeded(context: NSManagedObjectContext) {
         let request: NSFetchRequest<ActivityPreset> = ActivityPreset.fetchRequest()
         do {
@@ -16,18 +16,18 @@ enum BootstrapService {
         }
     }
 
-    // 无条件注入内置预设（按名称去重），按钮可直接调用
+    // Unconditional injection of built-in presets (deduplicated by name)
     static func seedPresets(context: NSManagedObjectContext) throws {
         let now = Date()
         let builtins: [(String, Int, String)] = [
-            ("作业", 30, "#FFD1DC"),  // 樱花粉（浅粉）
-            ("晚餐", 30, "#FFC3A0"),  // 蜜桃橙
-            ("阅读", 15, "#FFFACD"),  // 香草黄
-            ("游戏", 15, "#B5EAD7"),  // 薄荷绿
-            ("洗漱", 5, "#A2D2FF"),  // 天空蓝
-            ("故事", 15, "#E6E6FA"),  // 薰衣草紫
-            ("洗澡", 10, "#B0E0E6"),  // 粉蓝
-            ("运动", 15, "#ACE1AF"),  // 嫩草绿
+            ("preset_homework".localized, 30, "#FFD1DC"),  // Cherry blossom pink
+            ("preset_dinner".localized, 30, "#FFC3A0"),    // Peach orange
+            ("preset_reading".localized, 15, "#FFFACD"),   // Vanilla yellow
+            ("preset_game".localized, 15, "#B5EAD7"),      // Mint green
+            ("preset_bath_time".localized, 10, "#B0E0E6"), // Powder blue
+            ("preset_bedtime_story".localized, 15, "#E6E6FA"), // Lavender
+            ("preset_outdoor".localized, 15, "#ACE1AF"),   // Tender grass green
+            ("preset_study".localized, 20, "#A2D2FF"),     // Sky blue
         ]
 
         let request: NSFetchRequest<ActivityPreset> = ActivityPreset.fetchRequest()

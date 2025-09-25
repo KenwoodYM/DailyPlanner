@@ -213,7 +213,12 @@ struct CardSidebar: View {
                                            title: preset.name ?? ""))
             .contentShape(RoundedRectangle(cornerRadius: 12)) // 确保可点击区域为圆角矩形
             .accessibilityElement(children: .combine)
-            .accessibilityLabel("preset".embeddedLocalized + " " + (preset.name ?? "") + ", " + "\(dur) " + "minutes".embeddedLocalized)
+            .accessibilityLabel({
+                let presetText = "preset".embeddedLocalized
+                let nameText = preset.name ?? ""
+                let minutesText = "minutes".embeddedLocalized
+                return "\(presetText) \(nameText), \(dur) \(minutesText)"
+            }())
     }
 }
 

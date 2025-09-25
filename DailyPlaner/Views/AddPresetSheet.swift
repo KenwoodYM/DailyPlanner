@@ -5,6 +5,7 @@ struct AddPresetSheet: View {
     @ObservedObject var store: TimePlannerStore
     @Binding var isPresented: Bool
     @Environment(\.managedObjectContext) private var context
+    @ObservedObject private var localization = EmbeddedLocalizationService.shared
 
     @State private var name: String = ""
     @State private var durationValue: Double = 30 // 拖动选择（步长 5）
@@ -19,40 +20,40 @@ struct AddPresetSheet: View {
     var body: some View {
         NavigationView {
             Form {
-                Section("基本信息") {
-                    TextField("活动名称（1..10 字）", text: $name)
+                Section("basic_info".embeddedLocalized) {
+                    TextField("activity_name_hint".embeddedLocalized, text: $name)
                         .onChange(of: name) { newValue in
                             if newValue.count > 10 { name = String(newValue.prefix(10)) }
                         }
                     
                     HStack {
-                        Text("时长")
+                        Text("duration".embeddedLocalized)
                         Spacer()
-                        Text("\(durationInt) 分钟")
+                        Text("\(durationInt) " + "minutes".embeddedLocalized)
                             .foregroundColor(.secondary)
                         Slider(
                             value: $durationValue,
                             in: Double(AppConfig.minDuration)...Double(AppConfig.maxDuration),
                             step: Double(AppConfig.durationStep)
                         ) {
-                            Text("时长")
+                            Text("duration".embeddedLocalized)
                         }
                     }
                     
                     
                 }
 
-                Section("颜色") {
+                Section("color".embeddedLocalized) {
                     colorGrid
                 }
             }
-            .navigationTitle("添加预设")
+            .navigationTitle("create_preset".embeddedLocalized)
             .navigationBarTitleDisplayMode(.inline)
             .navigationBarItems(
-                leading: Button("取消") {
+                leading: Button("cancel".embeddedLocalized) {
                     isPresented = false
                 },
-                trailing: Button("保存") {
+                trailing: Button("save".embeddedLocalized) {
                     save()
                 }
                 .disabled(!canSave)
@@ -94,7 +95,7 @@ struct AddPresetSheet: View {
                     }
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("颜色 \(hex)")
+                .accessibilityLabel("color".embeddedLocalized + " " + hex)
             }
         }
         .padding(.vertical, 6)
@@ -108,7 +109,7 @@ struct AddPresetSheet: View {
 
         guard ActivityPreset.validate(name: nameLimited, duration: dur, colorHex: color) else {
             HapticsService.warning()
-            errorMsg = "字段无效，无法保存"
+            errorMsg = "error_field_invalid".embeddedLocalized
             return
         }
         let nextIndex = (store.presets.map { $0.sortIndex }.max() ?? -1) + 1
@@ -128,7 +129,7 @@ struct AddPresetSheet: View {
             isPresented = false
         } catch {
             HapticsService.warning()
-            errorMsg = "保存预设失败：\(error.localizedDescription)"
+            errorMsg = "error_save_preset_failed".embeddedLocalized + ": " + error.localizedDescription
         }
     }
 }

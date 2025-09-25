@@ -9,6 +9,7 @@ struct CardSidebar: View {
     @State private var confirmDeletePreset: ActivityPreset?
     @State private var showDeletePresetConfirmation = false
     @State private var editingPreset: ActivityPreset?
+    @ObservedObject private var localization = EmbeddedLocalizationService.shared
 
     private var itemSize: CGSize {
         // 设备适配规格
@@ -24,7 +25,7 @@ struct CardSidebar: View {
         VStack(spacing: 8) {
             // 标题 + 编辑模式开关 + 添加按钮
             HStack(spacing: 4) {
-                Text("预设卡片")
+                Text("preset_cards".embeddedLocalized)
                     .font(.headline)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8) // 允许字体缩小以适应空间
@@ -42,7 +43,7 @@ struct CardSidebar: View {
                           .foregroundColor(store.deleteMode ? .blue : .secondary)
                         .font(.title3)
                         .frame(width: 40, height: 40) // 减小按钮尺寸
-                        .accessibilityLabel(store.deleteMode ? "退出编辑模式" : "进入编辑模式")
+                        .accessibilityLabel(store.deleteMode ? "exit_edit_mode".embeddedLocalized : "enter_edit_mode".embeddedLocalized)
                 }
                 // 添加按钮（打开添加面板）
                 Button {
@@ -52,7 +53,7 @@ struct CardSidebar: View {
                         .font(.title3)
                         .foregroundColor(.blue)
                         .frame(width: 40, height: 40) // 减小按钮尺寸
-                        .accessibilityLabel("添加卡片")
+                        .accessibilityLabel("add_card".embeddedLocalized)
                 }
             }
             .padding(.horizontal, 8) // 减小水平内边距
@@ -94,10 +95,10 @@ struct CardSidebar: View {
                     // iOS 16及以上使用confirmationDialog
                     Color.clear
                         .confirmationDialog(
-                            Text("确认删除该预设？"),
+                            Text("confirm_delete_preset".embeddedLocalized),
                             isPresented: $showDeletePresetConfirmation
                         ) {
-                            Button("删除", role: .destructive) {
+                            Button("delete".embeddedLocalized, role: .destructive) {
                                 if let preset = confirmDeletePreset {
                                     store.deletePreset(preset)
                                     HapticsService.success()
@@ -105,7 +106,7 @@ struct CardSidebar: View {
                                 // 重置状态
                                 confirmDeletePreset = nil
                             }
-                            Button("取消", role: .cancel) {
+                            Button("cancel".embeddedLocalized, role: .cancel) {
                                 // 重置状态
                                 confirmDeletePreset = nil
                             }
@@ -117,10 +118,10 @@ struct CardSidebar: View {
                     Color.clear
                         .actionSheet(isPresented: $showDeletePresetConfirmation) {
                             ActionSheet(
-                                title: Text("确认删除该预设？"),
+                                title: Text("confirm_delete_preset".embeddedLocalized),
                                 message: Text(confirmDeletePreset?.name ?? ""),
                                 buttons: [
-                                    .destructive(Text("删除")) {
+                                    .destructive(Text("delete".embeddedLocalized)) {
                                         if let preset = confirmDeletePreset {
                                             store.deletePreset(preset)
                                             HapticsService.success()
@@ -159,7 +160,7 @@ struct CardSidebar: View {
                         .font(.subheadline.weight(.semibold))
                         .lineLimit(1)
                         .foregroundColor(.primary)
-                    Text("\(dur) 分钟")
+                    Text("\(dur) " + "minutes".embeddedLocalized)
                         .font(.caption2)
                         .foregroundColor(.secondary)
                     Spacer(minLength: 0)
@@ -194,7 +195,7 @@ struct CardSidebar: View {
                             .background(Circle().fill(Color.white.opacity(0.001)))
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel("删除预设 \(preset.name ?? "")")
+                    .accessibilityLabel(String(format: "delete_preset_title".embeddedLocalized, preset.name ?? ""))
                         }
                         .padding(4)
                         .offset(x: -10, y: -10)
@@ -212,7 +213,7 @@ struct CardSidebar: View {
                                            title: preset.name ?? ""))
             .contentShape(RoundedRectangle(cornerRadius: 12)) // 确保可点击区域为圆角矩形
             .accessibilityElement(children: .combine)
-            .accessibilityLabel("预设 \(preset.name ?? "")，\(dur) 分钟")
+            .accessibilityLabel("preset".embeddedLocalized + " " + (preset.name ?? "") + ", " + "\(dur) " + "minutes".embeddedLocalized)
     }
 }
 

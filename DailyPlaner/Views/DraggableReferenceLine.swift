@@ -16,9 +16,9 @@ struct DraggableReferenceLine: View {
         var title: String {
             switch self {
             case .activityStart:
-                return "开始时间"
+                return "start_time".embeddedLocalized
             case .bedtime:
-                return "睡觉时间"
+                return "bedtime".embeddedLocalized
             }
         }
         

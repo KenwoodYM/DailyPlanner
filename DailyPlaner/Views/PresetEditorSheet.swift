@@ -4,6 +4,7 @@ struct PresetEditorSheet: View {
     let preset: ActivityPreset
     @ObservedObject var store: TimePlannerStore
     @Binding var isPresented: Bool
+    @ObservedObject private var localization = EmbeddedLocalizationService.shared
     
     @State private var name: String = ""
     @State private var selectedColorHex: String = ""
@@ -17,8 +18,8 @@ struct PresetEditorSheet: View {
     var body: some View {
         NavigationView {
             Form {
-                Section("基本信息") {
-                    TextField("预设名称", text: $name)
+                Section("basic_info".embeddedLocalized) {
+                    TextField("preset_name_hint".embeddedLocalized, text: $name)
                         .onChange(of: name) { newValue in
                             // 限制长度为10个字符
                             if newValue.count > 10 {
@@ -27,9 +28,9 @@ struct PresetEditorSheet: View {
                         }
                     
                     HStack {
-                        Text("时长")
+                        Text("duration".embeddedLocalized)
                         Spacer()
-                        Text("\(durationMin) 分钟")
+                        Text("\(durationMin) " + "minutes".embeddedLocalized)
                             .foregroundColor(.secondary)
                         Slider(
                             value: Binding(
@@ -39,14 +40,14 @@ struct PresetEditorSheet: View {
                             in: Double(minDuration)...Double(maxDuration),
                             step: Double(step)
                         ) {
-                            Text("时长")
+                            Text("duration".embeddedLocalized)
                         }
                     }
                     
                     
                 }
                 
-                Section("颜色") {
+                Section("color".embeddedLocalized) {
                     LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: 6), spacing: 10) {
                         ForEach(ColorPalette.allowedColors, id: \.self) { colorHex in
                             Button {
@@ -69,13 +70,13 @@ struct PresetEditorSheet: View {
                     .padding(.vertical, 6)
                 }
             }
-            .navigationTitle("编辑预设")
+            .navigationTitle("edit_preset".embeddedLocalized)
             .navigationBarTitleDisplayMode(.inline)
             .navigationBarItems(
-                leading: Button("取消") {
+                leading: Button("cancel".embeddedLocalized) {
                     isPresented = false
                 },
-                trailing: Button("保存") {
+                trailing: Button("save".embeddedLocalized) {
                     savePreset()
                 }
                 .disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
@@ -88,7 +89,7 @@ struct PresetEditorSheet: View {
             durationMin = Int(preset.defaultDurationMin)
         }
         .alert(isPresented: Binding(get: { errorMsg != nil }, set: { if !$0 { errorMsg = nil } })) {
-            Alert(title: Text("错误"), message: Text(errorMsg ?? ""), dismissButton: .default(Text("确定")))
+            Alert(title: Text("error".embeddedLocalized), message: Text(errorMsg ?? ""), dismissButton: .default(Text("ok".embeddedLocalized)))
         }
     }
     
@@ -97,22 +98,22 @@ struct PresetEditorSheet: View {
         
         // 基本校验
         guard !trimmedName.isEmpty else {
-            errorMsg = "预设名称不能为空"
+            errorMsg = "error_preset_name_empty".embeddedLocalized
             return
         }
         
         guard trimmedName.count <= 10 else {
-            errorMsg = "预设名称不能超过10个字符"
+            errorMsg = "error_preset_name_too_long".embeddedLocalized
             return
         }
         
         guard ColorPalette.allowedColors.contains(selectedColorHex) else {
-            errorMsg = "请选择有效的颜色"
+            errorMsg = "error_select_valid_color".embeddedLocalized
             return
         }
         
         guard durationMin >= minDuration && durationMin <= maxDuration else {
-            errorMsg = "时长必须在 \(minDuration) 到 \(maxDuration) 分钟之间"
+            errorMsg = String(format: "error_duration_range".embeddedLocalized, minDuration, maxDuration)
             return
         }
         

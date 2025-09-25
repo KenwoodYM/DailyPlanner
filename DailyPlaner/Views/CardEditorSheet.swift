@@ -6,6 +6,7 @@ struct CardEditorSheet: View {
     @ObservedObject var store: TimePlannerStore
     @Environment(\.presentationMode) var presentationMode
     @Environment(\.managedObjectContext) private var context
+    @ObservedObject private var localization = EmbeddedLocalizationService.shared
 
     @State private var name: String
     @State private var start: Int
@@ -34,18 +35,18 @@ struct CardEditorSheet: View {
             VStack {
                 
                 Form {
-                    Section("名称") {
-                        TextField("活动名称（1..10 字）", text: $name)
+                    Section("name".embeddedLocalized) {
+                        TextField("activity_name_hint".embeddedLocalized, text: $name)
                             .onChange(of: name) { new in
                                 if new.count > 10 { name = String(new.prefix(10)) }
                             }
                     }
 
-                    Section("时间") {
-                        Stepper("开始：\(AppConfig.hourLabel(atMinute: start))", value: $start, in: 0...(AppConfig.totalMinutes - AppConfig.minDuration), step: AppConfig.snapMinutes)
+                    Section("time".embeddedLocalized) {
+                        Stepper("start_time".embeddedLocalized + ": " + AppConfig.hourLabel(atMinute: start), value: $start, in: 0...(AppConfig.totalMinutes - AppConfig.minDuration), step: AppConfig.snapMinutes)
                         VStack(alignment: .leading, spacing: 8) {
                             HStack {
-                                Text("时长：\(durationInt) 分钟")
+                                Text("duration".embeddedLocalized + ": " + "\(durationInt) " + "minutes".embeddedLocalized)
                                     .font(.headline)
                                 
                                 Slider(
@@ -59,30 +60,30 @@ struct CardEditorSheet: View {
                         .padding(.top, 4)
                     }
 
-                    Section("颜色") {
+                    Section("color".embeddedLocalized) {
                         colorGrid
                     }
                 }
             }
-            .navigationTitle("编辑活动")
+            .navigationTitle("edit_activity".embeddedLocalized)
             .navigationBarTitleDisplayMode(.inline)
             .navigationBarItems(
                 leading: HStack {
-                    Button("取消") {
+                    Button("cancel".embeddedLocalized) {
                         presentationMode.wrappedValue.dismiss()
                     }
-                    Button("保存预设") { saveAsPreset() }
+                    Button("save_as_preset".embeddedLocalized) { saveAsPreset() }
                 },
-                trailing: Button("保存") { save() }
+                trailing: Button("save".embeddedLocalized) { save() }
             )
             .alert(isPresented: Binding(get: { errorMsg != nil }, set: { if !$0 { errorMsg = nil } })) {
                 Alert(title: Text(errorMsg ?? ""))
             }
             .actionSheet(isPresented: $showDeleteConfirm) {
                 ActionSheet(
-                    title: Text("确认删除该活动？"),
+                    title: Text("confirm_delete_activity".embeddedLocalized),
                     buttons: [
-                        .destructive(Text("删除")) {
+                        .destructive(Text("delete".embeddedLocalized)) {
                             deleteAct()
                         },
                         .cancel()
@@ -112,7 +113,7 @@ struct CardEditorSheet: View {
                     }
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("颜色 \(hex)")
+                .accessibilityLabel("color".embeddedLocalized + " " + hex)
             }
         }
         .padding(.vertical, 6)
@@ -149,7 +150,7 @@ struct CardEditorSheet: View {
 
         guard ActivityPreset.validate(name: nameLimited, duration: dur, colorHex: color) else {
             HapticsService.warning()
-            errorMsg = "字段无效，无法保存为预设"
+            errorMsg = "error_field_invalid".embeddedLocalized
             return
         }
         // sortIndex 放末尾
@@ -169,7 +170,7 @@ struct CardEditorSheet: View {
             HapticsService.success()
         } catch {
             HapticsService.warning()
-            errorMsg = "保存预设失败：\(error.localizedDescription)"
+            errorMsg = "error_save_preset_failed".embeddedLocalized + ": " + error.localizedDescription
         }
     }
 }

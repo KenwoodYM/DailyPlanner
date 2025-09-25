@@ -121,6 +121,10 @@ class EmbeddedLocalizationService: ObservableObject {
             "about_contact": "联系方式",
             "about_privacy": "隐私政策",
             "about_eula": "用户协议",
+            "legal_information": "法律信息",
+            "build": "构建版本",
+            "license_agreement": "许可协议",
+            "copyright": "© 2025 [广州优美科技有限公司]. 保留所有权利。",
         ],
         
         .english: [
@@ -227,6 +231,10 @@ class EmbeddedLocalizationService: ObservableObject {
             "about_contact": "Contact",
             "about_privacy": "Privacy Policy",
             "about_eula": "End User License Agreement",
+            "legal_information": "Legal Information",
+            "build": "Build",
+            "license_agreement": "License Agreement",
+            "copyright": "© 2025 [Guangzhou YouMay Technology Co., Ltd.]. All rights reserved.",
         ],
         
         .japanese: [
@@ -333,6 +341,10 @@ class EmbeddedLocalizationService: ObservableObject {
             "about_contact": "連絡先",
             "about_privacy": "プライバシーポリシー",
             "about_eula": "利用規約",
+            "legal_information": "法的情報",
+            "build": "ビルド",
+            "license_agreement": "ライセンス契約",
+            "copyright": "© 2025 [广州優美科技有限公司]. すべての権利保留。",
         ],
         
         .korean: [
@@ -439,6 +451,10 @@ class EmbeddedLocalizationService: ObservableObject {
             "about_contact": "연락처",
             "about_privacy": "개인정보 처리방침",
             "about_eula": "사용자 약관",
+            "legal_information": "법적 정보",
+            "build": "빌드",
+            "license_agreement": "라이센스 약관",
+            "copyright": "© 2025 [광저우 유메이 테크놀로지]. 모든 권리 보유。",
         ]
     ]
     

@@ -29,16 +29,16 @@ struct AboutView: View {
                     .padding(.bottom, 10)
                     
                     // Version info
-                    SectionHeader(title: "about_version".localized)
+                    SectionHeader(title: localizationService.localized("about_version"))
                     VStack(alignment: .leading, spacing: 5) {
-                        Text("about_version".localized + ": \(appVersion)")
-                        Text("Build: \(buildNumber)")
+                        Text(localizationService.localized("about_version") + ": \(appVersion)")
+                        Text(localizationService.localized("build") + ": \(buildNumber)")
                     }
                     .padding(.leading, 10)
                     
                     // App description
-                    SectionHeader(title: "about_description".localized)
-                    Text("about_description".localized)
+                    SectionHeader(title: localizationService.localized("about_description"))
+                    Text(localizationService.localized("about_description"))
                         .padding(.leading, 10)
                     
                     // Settings section
@@ -58,26 +58,26 @@ struct AboutView: View {
                     .padding(.leading, 10)
                     
                     // Developer info
-                    SectionHeader(title: "about_developer".localized)
+                    SectionHeader(title: localizationService.localized("about_developer"))
                     VStack(alignment: .leading, spacing: 5) {
-                        Text("about_developer".localized + ": [GuangZhou YouMay Technology Co., Ltd.]")
+                        Text(localizationService.localized("about_developer") + ": [GuangZhou YouMay Technology Co., Ltd.]")
                        
-                        Text("about_contact".localized + ": dailyplanner@you-may.cn")
+                        Text(localizationService.localized("about_contact") + ": dailyplanner@you-may.cn")
                     }
                     .padding(.leading, 10)
                     
                     // Legal info
-                    SectionHeader(title: "Legal Information")
+                    SectionHeader(title: localizationService.localized("legal_information"))
                     VStack(spacing: 10) {
                         NavigationLink(destination: PrivacyPolicyView()) {
-                            Label("about_privacy".localized, systemImage: "lock.shield")
+                            Label(localizationService.localized("about_privacy"), systemImage: "lock.shield")
                         }
                         
                         NavigationLink(destination: EULAView()) {
-                            Label("about_eula".localized, systemImage: "doc.text")
+                            Label(localizationService.localized("about_eula"), systemImage: "doc.text")
                         }
                         
-                        Link("License Agreement", destination: URL(string: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/")!)
+                        Link(localizationService.localized("license_agreement"), destination: URL(string: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/")!)
                             .foregroundColor(.blue)
                     }
                     .padding(.leading, 10)
@@ -85,7 +85,7 @@ struct AboutView: View {
                     // Copyright info
                     HStack {
                         Spacer()
-                        Text("© 2025 [GuangZhou YouMay Technology Co., Ltd.]. All rights reserved.")
+                        Text(localizationService.localized("copyright"))
                             .font(.caption)
                             .foregroundColor(.secondary)
                             .multilineTextAlignment(.center)

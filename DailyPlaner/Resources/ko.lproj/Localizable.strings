@@ -131,3 +131,32 @@
 "time_22_00" = "오후 10:00";
 "time_23_00" = "오후 11:00";
 "time_24_00" = "오전 12:00";
+
+// MARK: - 최종 사용자 사용 계약 (EULA)
+"eula_title" = "최종 사용자 사용 계약";
+"eula_authorization" = "인가";
+"eula_authorization_content" = "이 애플리케이션은 App Store를 통해 라이선스가 제공되며, 표준 App Store 이용 약관과 본 계약의 제약을 받습니다.";
+"eula_restrictions" = "사용 제한";
+"eula_restrictions_intro" = "다음 행위는 금지됩니다:";
+"eula_restriction_1" = "• 역공학, 역컴파일 또는 애플리케이션 소스 코드 얻기 시도";
+"eula_restriction_2" = "• 애플리케이션의 수정, 각색 또는 파생 작품 생성";
+"eula_restriction_3" = "• 애플리케이션의 판매, 임대 또는 기타 방식의 양도";
+"eula_disclaimer" = "책임 배제";
+"eula_disclaimer_content" = "애플리케이션은 \"현상 그대로\" 제공되며, 어떠한 형태의 보증도 제공되지 않습니다. 개발자는 애플리케이션의 사용 또는 사용 불가로 인한 손해에 대해 책임지지 않습니다.";
+"eula_intellectual_property" = "지적 재산권";
+"eula_intellectual_property_content" = "애플리케이션의 모든 권리, 소유권 및 이익은 개발자에게 귀속됩니다.";
+"eula_governing_law" = "준거법";
+"eula_governing_law_content" = "본 계약은 중국법에 준거합니다.";
+
+// MARK: - 개인정보 처리방침 (Privacy Policy)
+"privacy_title" = "개인정보 처리방침";
+"privacy_info_collection" = "정보 수집";
+"privacy_info_collection_content" = "가족 시간 플래너는 개인 식별 정보를 수집, 저장 또는 전송하지 않습니다. 모든 데이터는 사용자의 기기에 안전하게 저장됩니다.";
+"privacy_data_usage" = "데이터 사용";
+"privacy_data_usage_content" = "애플리케이션에서 사용하는 모든 데이터는 핵심 기능 제공용도로만 사용되며 제3자와 공유되지 않습니다.";
+"privacy_data_security" = "데이터 보안";
+"privacy_data_security_content" = "사용자 데이터를 보호하기 위해 적절한 보안 조치를 취하고 있지만, 데이터가 로컬 기기에 저장되므로 데이터 보안은 주로 기기의 보안에 의존합니다.";
+"privacy_permissions" = "권한";
+"privacy_permissions_content" = "이 애플리케이션은 특별한 권한을 요청하지 않습니다.";
+"privacy_contact" = "문의하기";
+"privacy_contact_content" = "이 개인정보 처리방침에 대해 문의사항이 있으시면 support@dailyplanner.com로 연락해 주십시오.";

@@ -131,3 +131,32 @@
 "time_22_00" = "22:00";
 "time_23_00" = "23:00";
 "time_24_00" = "24:00";
+
+// MARK: - 最终用户许可协议 (EULA)
+"eula_title" = "最终用户许可协议";
+"eula_authorization" = "授权";
+"eula_authorization_content" = "本应用通过 App Store 授权给您使用，受标准的 App Store 条款和本协议的约束。";
+"eula_restrictions" = "使用限制";
+"eula_restrictions_intro" = "您不得：";
+"eula_restriction_1" = "• 反向工程、反编译或尝试获取应用源代码";
+"eula_restriction_2" = "• 修改、改编或创建应用的衍生作品";
+"eula_restriction_3" = "• 出售、出租或以其他方式转让应用";
+"eula_disclaimer" = "免责声明";
+"eula_disclaimer_content" = "应用按\"现状\"提供，不提供任何形式的保证。开发者不对因使用或无法使用应用而造成的任何损害负责。";
+"eula_intellectual_property" = "知识产权";
+"eula_intellectual_property_content" = "应用的所有权利、所有权和利益均归开发者所有。";
+"eula_governing_law" = "法律适用";
+"eula_governing_law_content" = "本协议受中国法律管辖。";
+
+// MARK: - 隐私政策 (Privacy Policy)
+"privacy_title" = "隐私政策";
+"privacy_info_collection" = "信息收集";
+"privacy_info_collection_content" = "亲子时间规划师不会收集、存储或传输任何个人身份信息。所有数据都安全地存储在用户的设备上。";
+"privacy_data_usage" = "数据使用";
+"privacy_data_usage_content" = "应用使用的所有数据都仅用于提供核心功能，不会与任何第三方共享。";
+"privacy_data_security" = "数据安全";
+"privacy_data_security_content" = "我们采取适当的安全措施保护用户数据，但由于数据存储在本地设备上，数据安全主要依赖于设备的安全性。";
+"privacy_permissions" = "权限";
+"privacy_permissions_content" = "本应用不请求任何特殊权限。";
+"privacy_contact" = "联系我们";
+"privacy_contact_content" = "如对本隐私政策有任何疑问，请通过 support@dailyplanner.com 与我们联系。";

@@ -2,103 +2,104 @@ import SwiftUI
 
 struct HelpView: View {
     @Environment(\.presentationMode) var presentationMode
+    @ObservedObject private var localization = EmbeddedLocalizationService.shared
     
     var body: some View {
         NavigationView {
             ScrollView {
                 VStack(alignment: .leading, spacing: 20) {
-                    HeaderView(title: "使用指南")
+                    HeaderView(title: localization.localized("help_guide_title"))
                     
                     // 核心功能介绍
-                    ContentSection(title: "核心功能") {
+                    ContentSection(title: localization.localized("help_core_features")) {
                         VStack(alignment: .leading, spacing: 15) {
                             FeatureView(
-                                title: "时间轴视图",
-                                description: "应用专注于下班后的时间规划（16:30-24:00），提供直观的时间轴视图来规划活动。",
+                                title: localization.localized("help_timeline_view"),
+                                description: localization.localized("help_timeline_view_desc"),
                                 icon: "calendar"
                             )
                             
                             FeatureView(
-                                title: "活动卡片",
-                                description: "通过拖拽预设模板到时间轴创建活动卡片，可以轻松管理各种亲子活动。",
+                                title: localization.localized("help_activity_cards"),
+                                description: localization.localized("help_activity_cards_desc"),
                                 icon: "square.on.square"
                             )
                             
                             FeatureView(
-                                title: "预设模板",
-                                description: "应用内置常用亲子活动模板，也可以创建自定义模板来提高规划效率。",
+                                title: localization.localized("help_preset_templates"),
+                                description: localization.localized("help_preset_templates_desc"),
                                 icon: "doc.on.clipboard"
                             )
                             
                             FeatureView(
-                                title: "智能冲突检测",
-                                description: "系统会自动检测时间冲突，确保合理安排亲子活动时间。",
+                                title: localization.localized("help_smart_conflict"),
+                                description: localization.localized("help_smart_conflict_desc"),
                                 icon: "exclamationmark.triangle"
                             )
                         }
                     }
                     
                     // 操作指南
-                    ContentSection(title: "操作指南") {
+                    ContentSection(title: localization.localized("help_operation_guide")) {
                         VStack(alignment: .leading, spacing: 15) {
                             InstructionView(
                                 step: 1,
-                                title: "创建活动",
-                                description: "从左侧预设卡片区域拖拽模板到时间轴来创建活动。",
+                                title: localization.localized("help_step_create"),
+                                description: localization.localized("help_step_create_desc"),
                                 imageName: nil // 这里可以添加实际的截图
                             )
                             
                             InstructionView(
                                 step: 2,
-                                title: "编辑活动",
-                                description: "点击时间轴上的活动卡片可以编辑活动详情，包括名称、时间、颜色等。",
+                                title: localization.localized("help_step_edit"),
+                                description: localization.localized("help_step_edit_desc"),
                                 imageName: nil
                             )
                             
                             InstructionView(
                                 step: 3,
-                                title: "移动活动",
-                                description: "长按活动卡片可以拖拽移动到其他时间段。",
+                                title: localization.localized("help_step_move"),
+                                description: localization.localized("help_step_move_desc"),
                                 imageName: nil
                             )
                             
                             InstructionView(
                                 step: 4,
-                                title: "完成活动",
-                                description: "点击活动卡片右上角的圆圈图标可以标记活动为已完成。",
+                                title: localization.localized("help_step_complete"),
+                                description: localization.localized("help_step_complete_desc"),
                                 imageName: nil
                             )
                             
                             InstructionView(
                                 step: 5,
-                                title: "删除活动",
-                                description: "进入编辑模式后，点击活动卡片左上角的删除按钮可以删除活动。",
+                                title: localization.localized("help_step_delete"),
+                                description: localization.localized("help_step_delete_desc"),
                                 imageName: nil
                             )
                         }
                     }
                     
                     // 预设管理
-                    ContentSection(title: "预设管理") {
+                    ContentSection(title: localization.localized("help_preset_management")) {
                         VStack(alignment: .leading, spacing: 15) {
                             InstructionView(
                                 step: 1,
-                                title: "添加预设",
-                                description: "点击预设卡片区域右上角的加号按钮可以添加新的预设模板。",
+                                title: localization.localized("help_step_add_preset"),
+                                description: localization.localized("help_step_add_preset_desc"),
                                 imageName: nil
                             )
                             
                             InstructionView(
                                 step: 2,
-                                title: "编辑预设",
-                                description: "进入编辑模式后，点击预设卡片左上角的编辑按钮可以修改预设。",
+                                title: localization.localized("help_step_edit_preset"),
+                                description: localization.localized("help_step_edit_preset_desc"),
                                 imageName: nil
                             )
                             
                             InstructionView(
                                 step: 3,
-                                title: "删除预设",
-                                description: "进入编辑模式后，点击预设卡片左上角的删除按钮可以删除预设。",
+                                title: localization.localized("help_step_delete_preset"),
+                                description: localization.localized("help_step_delete_preset_desc"),
                                 imageName: nil
                             )
                         }
@@ -106,9 +107,9 @@ struct HelpView: View {
                 }
                 .padding()
             }
-            .navigationTitle("使用指南")
+            .navigationTitle(localization.localized("help_guide_title"))
             .navigationBarTitleDisplayMode(.inline)
-            .navigationBarItems(trailing: Button("完成") {
+            .navigationBarItems(trailing: Button(localization.localized("done")) {
                 presentationMode.wrappedValue.dismiss()
             })
         }

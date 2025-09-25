@@ -131,3 +131,32 @@
 "time_22_00" = "10:00 PM";
 "time_23_00" = "11:00 PM";
 "time_24_00" = "12:00 AM";
+
+// MARK: - End User License Agreement (EULA)
+"eula_title" = "End User License Agreement";
+"eula_authorization" = "Authorization";
+"eula_authorization_content" = "This application is licensed to you through the App Store, subject to the standard App Store terms and conditions and this agreement.";
+"eula_restrictions" = "Usage Restrictions";
+"eula_restrictions_intro" = "You may not:";
+"eula_restriction_1" = "• Reverse engineer, decompile, or attempt to derive the source code of the application";
+"eula_restriction_2" = "• Modify, adapt, or create derivative works of the application";
+"eula_restriction_3" = "• Sell, rent, or otherwise transfer the application";
+"eula_disclaimer" = "Disclaimer";
+"eula_disclaimer_content" = "The application is provided \"as is\" without any warranties of any kind. The developer is not liable for any damages arising from the use or inability to use the application.";
+"eula_intellectual_property" = "Intellectual Property";
+"eula_intellectual_property_content" = "All rights, title, and interest in the application belong to the developer.";
+"eula_governing_law" = "Governing Law";
+"eula_governing_law_content" = "This agreement is governed by Chinese law.";
+
+// MARK: - Privacy Policy
+"privacy_title" = "Privacy Policy";
+"privacy_info_collection" = "Information Collection";
+"privacy_info_collection_content" = "Daily Planner does not collect, store, or transmit any personal information. All data is securely stored on the user's device.";
+"privacy_data_usage" = "Data Usage";
+"privacy_data_usage_content" = "All data used by the application is solely for providing core functionality and is not shared with any third parties.";
+"privacy_data_security" = "Data Security";
+"privacy_data_security_content" = "We take appropriate security measures to protect user data, but since data is stored locally on the device, data security primarily depends on device security.";
+"privacy_permissions" = "Permissions";
+"privacy_permissions_content" = "This application does not request any special permissions.";
+"privacy_contact" = "Contact Us";
+"privacy_contact_content" = "If you have any questions about this privacy policy, please contact us at support@dailyplanner.com.";

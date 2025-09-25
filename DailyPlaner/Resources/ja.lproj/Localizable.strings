@@ -131,3 +131,32 @@
 "time_22_00" = "22:00";
 "time_23_00" = "23:00";
 "time_24_00" = "24:00";
+
+// MARK: - エンドユーザーライセンス契約 (EULA)
+"eula_title" = "エンドユーザーライセンス契約";
+"eula_authorization" = "認可";
+"eula_authorization_content" = "このアプリケーションはApp Store経由でライセンスされ、標準のApp Store利用規約と本契約に従います。";
+"eula_restrictions" = "使用制限";
+"eula_restrictions_intro" = "以下の行為は禁止されています：";
+"eula_restriction_1" = "• リバースエンジニアリング、逆コンパイル、またはソースコードの取得の試み";
+"eula_restriction_2" = "• アプリケーションの修正、改変、または派生作品の作成";
+"eula_restriction_3" = "• アプリケーションの販売、賃貸、またはその他の譲渡";
+"eula_disclaimer" = "免責事項";
+"eula_disclaimer_content" = "アプリケーションは\"現状のまま\"提供され、いかなる保証も提供されません。開発者はアプリケーションの使用または使用不能により生じる損害について責任を負いません。";
+"eula_intellectual_property" = "知的財産権";
+"eula_intellectual_property_content" = "アプリケーションのすべての権利、権原、利益は開発者に帰属します。";
+"eula_governing_law" = "準拠法";
+"eula_governing_law_content" = "本契約は中国法に準拠します。";
+
+// MARK: - プライバシーポリシー (Privacy Policy)
+"privacy_title" = "プライバシーポリシー";
+"privacy_info_collection" = "情報収集";
+"privacy_info_collection_content" = "ファミリー時間プランナーは、個人識別情報の収集、保存、传送を一切行いません。すべてのデータはユーザーのデバイスに安全に保存されます。";
+"privacy_data_usage" = "データ使用";
+"privacy_data_usage_content" = "アプリケーションが使用するすべてのデータは、コア機能の提供のみに使用され、第三者と共有されることはありません。";
+"privacy_data_security" = "データセキュリティ";
+"privacy_data_security_content" = "ユーザーデータを保護するために適切なセキュリティ対策を講じていますが、データがローカルデバイスに保存されるため、データセキュリティは主にデバイスのセキュリティに依存します。";
+"privacy_permissions" = "アクセス許可";
+"privacy_permissions_content" = "このアプリケーションは、特別なアクセス許可を要求しません。";
+"privacy_contact" = "お問い合わせ";
+"privacy_contact_content" = "このプライバシーポリシーについてご質問がある場合は、support@dailyplanner.com にご連絡ください。";

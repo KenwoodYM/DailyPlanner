@@ -5,16 +5,16 @@
 由于 Xcode 项目配置是二进制格式，需要在 Xcode 中手动更新以下设置：
 
 ### 1. 项目级别设置
-1. 在 Xcode 中打开 `DailyPlaner.xcodeproj`
-2. 选择项目根节点 "DailyPlaner"
-3. 在 "PROJECT" 部分选择 "DailyPlaner"
+1. 在 Xcode 中打开 `DailyPlanner.xcodeproj`
+2. 选择项目根节点 "DailyPlanner"
+3. 在 "PROJECT" 部分选择 "DailyPlanner"
 4. 在 "Deployment Info" 中将 "iOS Deployment Target" 改为 **15.0**
 
 ### 2. Target 级别设置
 对每个 Target 重复以下步骤：
-- DailyPlaner (主应用)
-- DailyPlanerTests (单元测试)
-- DailyPlanerUITests (UI测试)
+- DailyPlanner (主应用)
+- DailyPlannerTests (单元测试)
+- DailyPlannerUITests (UI测试)
 
 步骤：
 1. 选择对应的 Target
@@ -41,7 +41,7 @@
 运行以下命令验证构建配置：
 ```bash
 # 查看构建设置
-xcodebuild -project DailyPlaner.xcodeproj -showBuildSettings | grep IPHONEOS_DEPLOYMENT_TARGET
+xcodebuild -project DailyPlanner.xcodeproj -showBuildSettings | grep IPHONEOS_DEPLOYMENT_TARGET
 ```
 
 应该显示：

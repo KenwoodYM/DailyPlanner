@@ -25,7 +25,7 @@
 ## 项目结构
 
 ```
-DailyPlaner/
+DailyPlanner/
 ├── App/                  # 应用入口和启动配置
 ├── Assets.xcassets/      # 应用图标和图片资源
 ├── Models/               # 数据模型定义
@@ -36,7 +36,7 @@ DailyPlaner/
 
 ## 开发与运行
 
-1. 使用 Xcode 打开 `DailyPlaner.xcodeproj` 项目文件
+1. 使用 Xcode 打开 `DailyPlanner.xcodeproj` 项目文件
 2. 选择一个合适的模拟器或连接的 iOS 设备（需 iOS 17.0+）
 3. 点击 Xcode 的 `Run` 按钮（或按 `Cmd+R`）构建并运行应用
 

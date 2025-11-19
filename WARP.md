@@ -11,7 +11,7 @@ This file provides guidance to WARP (warp.dev) when working with code in this re
 ### Building and Running
 ```bash
 # Open project in Xcode
-open DailyPlaner.xcodeproj
+open DailyPlanner.xcodeproj
 
 # Build and run (after opening in Xcode)
 # Use Cmd+R in Xcode or select a simulator and click Run
@@ -20,25 +20,25 @@ open DailyPlaner.xcodeproj
 ### Testing
 ```bash
 # Run unit tests
-xcodebuild test -project DailyPlaner.xcodeproj -scheme DailyPlaner -destination 'platform=iOS Simulator,name=iPhone 15,OS=17.0'
+xcodebuild test -project DailyPlanner.xcodeproj -scheme DailyPlanner -destination 'platform=iOS Simulator,name=iPhone 15,OS=17.0'
 
 # Run UI tests  
-xcodebuild test -project DailyPlaner.xcodeproj -scheme DailyPlanerUITests -destination 'platform=iOS Simulator,name=iPhone 15,OS=17.0'
+xcodebuild test -project DailyPlanner.xcodeproj -scheme DailyPlannerUITests -destination 'platform=iOS Simulator,name=iPhone 15,OS=17.0'
 
 # Run specific test class
-xcodebuild test -project DailyPlaner.xcodeproj -scheme DailyPlaner -destination 'platform=iOS Simulator,name=iPhone 15,OS=17.0' -only-testing:DailyPlanerTests/TestClassName
+xcodebuild test -project DailyPlanner.xcodeproj -scheme DailyPlanner -destination 'platform=iOS Simulator,name=iPhone 15,OS=17.0' -only-testing:DailyPlannerTests/TestClassName
 
 # Run single test method  
-xcodebuild test -project DailyPlaner.xcodeproj -scheme DailyPlaner -destination 'platform=iOS Simulator,name=iPhone 15,OS=17.0' -only-testing:DailyPlanerTests/TestClassName/testMethodName
+xcodebuild test -project DailyPlanner.xcodeproj -scheme DailyPlanner -destination 'platform=iOS Simulator,name=iPhone 15,OS=17.0' -only-testing:DailyPlannerTests/TestClassName/testMethodName
 ```
 
 ### Project Analysis
 ```bash
 # View project structure
-find DailyPlaner -name "*.swift" | head -20
+find DailyPlanner -name "*.swift" | head -20
 
 # Search for specific functionality
-grep -r "TimePlannerStore" DailyPlaner --include="*.swift"
+grep -r "TimePlannerStore" DailyPlanner --include="*.swift"
 
 # Find CoreData models
 find . -name "*.xcdatamodeld"
@@ -89,7 +89,7 @@ find . -name "*.xcdatamodeld"
 ## File Structure Patterns
 
 ```
-DailyPlaner/
+DailyPlanner/
 ├── App/                 # App entry point and bootstrap
 ├── Models/              # CoreData extensions and transfer models
 ├── Services/            # Business logic (conflict detection, config, helpers)

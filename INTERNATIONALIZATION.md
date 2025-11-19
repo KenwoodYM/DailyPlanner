@@ -61,7 +61,7 @@ LocalizationService
 
 ### 文件结构
 ```
-DailyPlaner/Resources/
+DailyPlanner/Resources/
 ├── zh-Hans.lproj/Localizable.strings (简体中文)
 ├── en.lproj/Localizable.strings       (英语)
 ├── ja.lproj/Localizable.strings       (日语)

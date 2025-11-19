@@ -29,7 +29,7 @@ struct LocalizationTester {
         print("\n📁 检查本地化文件存在性...")
         
         for language in supportedLanguages {
-            let filePath = "DailyPlaner/Resources/\(language).lproj/Localizable.strings"
+            let filePath = "DailyPlanner/Resources/\(language).lproj/Localizable.strings"
             let fileExists = FileManager.default.fileExists(atPath: filePath)
             let status = fileExists ? "✅" : "❌"
             print("  \(status) \(language): \(filePath)")
@@ -93,7 +93,7 @@ struct LocalizationTester {
     }
     
     func getKeysFromFile(language: String) -> Set<String>? {
-        let filePath = "DailyPlaner/Resources/\(language).lproj/Localizable.strings"
+        let filePath = "DailyPlanner/Resources/\(language).lproj/Localizable.strings"
         
         guard let content = try? String(contentsOfFile: filePath, encoding: .utf8) else {
             return nil
@@ -116,7 +116,7 @@ struct LocalizationTester {
     }
     
     func getTranslation(key: String, language: String) -> String? {
-        let filePath = "DailyPlaner/Resources/\(language).lproj/Localizable.strings"
+        let filePath = "DailyPlanner/Resources/\(language).lproj/Localizable.strings"
         
         guard let content = try? String(contentsOfFile: filePath, encoding: .utf8) else {
             return nil

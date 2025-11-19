@@ -192,7 +192,7 @@
 					};
 				};
 			};
-			buildConfigurationList = 89576BC82E489B310038B730 /* Build configuration list for PBXProject "DailyPlaner" */;
+			buildConfigurationList = 89576BC82E489B310038B730 /* Build configuration list for PBXProject "DailyPlanner" */;
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
 			knownRegions = (
@@ -410,6 +410,7 @@
 				DEVELOPMENT_TEAM = DZBUQW6CM9;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = DailyPlanner;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -421,7 +422,7 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = "cn.you-may.DailyPlaner";
+				PRODUCT_BUNDLE_IDENTIFIER = "cn.you-may.DailyPlanner";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
@@ -439,6 +440,7 @@
 				DEVELOPMENT_TEAM = DZBUQW6CM9;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = DailyPlanner;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -450,7 +452,7 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = "cn.you-may.DailyPlaner";
+				PRODUCT_BUNDLE_IDENTIFIER = "cn.you-may.DailyPlanner";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
@@ -533,7 +535,7 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		89576BC82E489B310038B730 /* Build configuration list for PBXProject "DailyPlaner" */ = {
+		89576BC82E489B310038B730 /* Build configuration list for PBXProject "DailyPlanner" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				89576BEE2E489B340038B730 /* Debug */,

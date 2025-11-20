@@ -73,7 +73,7 @@ struct LocalizationTester {
         print("\n🌐 测试应用标题翻译...")
         
         let expectedTitles = [
-            "zh-Hans": "亲子时间规划师",
+            "zh-Hans": "小主人日程表",
             "en": "Daily Planner",
             "ja": "ファミリー時間プランナー",
             "ko": "가족 시간 플래너"

@@ -19,7 +19,7 @@ class EmbeddedLocalizationService: ObservableObject {
     private let localizations: [LocalizationService.SupportedLanguage: [String: String]] = [
         .simplifiedChinese: [
             // App 基本信息
-            "app_title": "亲子时间规划师",
+            "app_title": "小主人日程表",
             "app_description": "帮助家长合理规划亲子时间",
             
             // 通用操作
@@ -150,7 +150,7 @@ class EmbeddedLocalizationService: ObservableObject {
             "preset_study": "学习时间",
             
             // 关于页面
-            "about_title": "关于亲子时间规划师",
+            "about_title": "关于小主人日程表",
             "about_version": "版本",
             "about_description": "专为家庭设计的时间管理应用，帮助家长合理规划下班后的亲子时光",
             "about_developer": "开发者",
@@ -181,7 +181,7 @@ class EmbeddedLocalizationService: ObservableObject {
             // 隐私政策内容
             "privacy_title": "隐私政策",
             "privacy_info_collection": "信息收集",
-            "privacy_info_collection_content": "亲子时间规划师不会收集、存储或传输任何个人身份信息。所有数据都安全地存储在用户的设备上。",
+            "privacy_info_collection_content": "小主人日程表不会收集、存储或传输任何个人身份信息。所有数据都安全地存储在用户的设备上。",
             "privacy_data_usage": "数据使用",
             "privacy_data_usage_content": "应用使用的所有数据都仅用于提供核心功能，不会与任何第三方共享。",
             "privacy_data_security": "数据安全",

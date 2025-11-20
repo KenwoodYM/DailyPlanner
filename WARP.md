@@ -4,7 +4,7 @@ This file provides guidance to WARP (warp.dev) when working with code in this re
 
 ## Project Overview
 
-**亲子时间规划师 (Daily Planner)** is an iOS family time management app built with SwiftUI and CoreData. It helps parents efficiently plan and manage after-work parent-child activities (16:30-24:00) using a drag-and-drop timeline interface.
+**小主人日程表 (Daily Planner)** is an iOS family time management app built with SwiftUI and CoreData. It helps parents efficiently plan and manage after-work parent-child activities (16:30-24:00) using a drag-and-drop timeline interface.
 
 ## Essential Development Commands
 

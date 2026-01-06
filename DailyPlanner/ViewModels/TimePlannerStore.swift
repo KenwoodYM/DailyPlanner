@@ -14,11 +14,20 @@ final class TimePlannerStore: ObservableObject {
     @Published private(set) var presets: [ActivityPreset] = []
     @Published private(set) var activities: [ScheduledActivity] = []
     @Published var deleteMode: Bool = false
+    
+    // 庆祝动画触发状态
+    @Published var showCelebration: Bool = false
+    @Published var celebrationMessage: String = "太棒了！"
 
     // 计算属性：当日是否已有冲突
     var hadConflictBefore: Bool {
         let segs = activities.map { $0.eventSeg }
         return OverlapPolicy.hadConflict(segs)
+    }
+    
+    // 计算属性：当日是否全部完成
+    var allCompleted: Bool {
+        !activities.isEmpty && activities.allSatisfy { $0.completed }
     }
 
     init(context: NSManagedObjectContext? = nil) {
@@ -216,11 +225,29 @@ final class TimePlannerStore: ObservableObject {
             try context.save()
             // 即时刷新以保持排序或样式
             objectWillChange.send()
+            
+            // 检测是否全部完成，触发庆祝动画
+            if allCompleted {
+                celebrationMessage = generateCelebrationMessage()
+                showCelebration = true
+            }
         } catch {
             #if DEBUG
             print("toggleCompleted error: \(error)")
             #endif
         }
+    }
+    
+    // 根据完成情况生成鼓励语
+    private func generateCelebrationMessage() -> String {
+        let count = activities.count
+        let messages = [
+            "太棒了！今天的 \(count) 个活动全部完成啦！🌟",
+            "哇！你真厉害！所有任务都做完了！🎉",
+            "超级棒！给自己一个大大的拥抱吧！🤗",
+            "任务完成！你是今天的小冠军！🏆"
+        ]
+        return messages.randomElement() ?? "太棒了！"
     }
 
     func deleteActivity(_ act: ScheduledActivity) {

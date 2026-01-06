@@ -144,35 +144,37 @@ struct CardSidebar: View {
     private func presetItem(_ preset: ActivityPreset) -> some View {
         let size = itemSize
         let dur = preset.defaultDurationMin
+        let cardColor = Color(hex: preset.colorHex ?? "#FFB6C1") ?? .gray.opacity(0.25)
         
-        // 使用 RoundedRectangle 作为基础视图，不使用 clipShape
-        RoundedRectangle(cornerRadius: 12)
-            .fill(Color(hex: preset.colorHex ?? "#FFB6C1") ?? .gray.opacity(0.25))
-            .overlay(
-                RoundedRectangle(cornerRadius: 12)
-                    .stroke(Color(.separator), lineWidth: 0.5)
-            )
-            .frame(width: size.width, height: size.height)
-            .overlay(
-                VStack(spacing: 6) {
-                    Spacer().frame(height: 6) // 为左上角按钮留空间
-                    Text(preset.name ?? "")
-                        .font(.subheadline.weight(.semibold))
-                        .lineLimit(1)
-                        .foregroundColor(.primary)
-                    Text("\(dur) " + "minutes".embeddedLocalized)
-                        .font(.caption2)
-                        .foregroundColor(.secondary)
-                    Spacer(minLength: 0)
-                }
-                .padding(6)
-            )
-            .overlay(
-                // 编辑模式下的按钮
-                Group {
-                    if store.deleteMode {
+        // 主卡片内容 - 完全基于圆角矩形构建
+        ZStack {
+            // 背景层 - 确保完全填充圆角区域
+            RoundedRectangle(cornerRadius: 12)
+                .fill(cardColor)
+            
+            // 边框层
+            RoundedRectangle(cornerRadius: 12)
+                .stroke(Color(.separator), lineWidth: 0.5)
+            
+            // 内容层
+            VStack(spacing: 6) {
+                Spacer().frame(height: 6)
+                Text(preset.name ?? "")
+                    .font(.subheadline.weight(.semibold))
+                    .lineLimit(1)
+                    .foregroundColor(.primary)
+                Text("\(dur) " + "minutes".embeddedLocalized)
+                    .font(.caption2)
+                    .foregroundColor(.secondary)
+                Spacer(minLength: 0)
+            }
+            .padding(6)
+            
+            // 编辑模式按钮 - 只在删除模式下显示
+            if store.deleteMode {
+                VStack {
+                    HStack {
                         HStack(spacing: 4) {
-                            // 编辑按钮
                             Button {
                                 editingPreset = preset
                             } label: {
@@ -184,45 +186,52 @@ struct CardSidebar: View {
                             }
                             .buttonStyle(.plain)
                             
-                            // 删除按钮
-                    Button(action: {
-                        confirmDeletePreset = preset
-                        showDeletePresetConfirmation = true
-                    }) {
-                        Image(systemName: "trash.circle.fill")
-                            .font(.system(size: 14))
-                            .foregroundColor(.red)
-                            .background(Circle().fill(Color.white.opacity(0.001)))
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(String(format: "delete_preset_title".embeddedLocalized, preset.name ?? ""))
+                            Button(action: {
+                                confirmDeletePreset = preset
+                                showDeletePresetConfirmation = true
+                            }) {
+                                Image(systemName: "trash.circle.fill")
+                                    .font(.system(size: 14))
+                                    .foregroundColor(.red)
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityLabel(String(format: "delete_preset_title".embeddedLocalized, preset.name ?? ""))
                         }
                         .padding(4)
-                        .offset(x: -10, y: -10)
+                        Spacer()
                     }
-                },
-                alignment: .topLeading
-            )
-            // 统一透明度 75%
-            .opacity(0.75)
-            // 删除模式禁用拖拽；正常模式启用拖拽创建副本
-            .modifier(DraggableWhenEnabled(enabled: !store.deleteMode,
-                                           transfer: PresetTransfer(preset: preset),
-                                           size: size,
-                                           colorHex: preset.colorHex ?? "#FFB6C1",
-                                           title: preset.name ?? ""))
-            .contentShape(RoundedRectangle(cornerRadius: 12)) // 确保可点击区域为圆角矩形
-            .accessibilityElement(children: .combine)
-            .accessibilityLabel({
-                let presetText = "preset".embeddedLocalized
-                let nameText = preset.name ?? ""
-                let minutesText = "minutes".embeddedLocalized
-                return "\(presetText) \(nameText), \(dur) \(minutesText)"
-            }())
+                    Spacer()
+                }
+            }
+        }
+        .frame(width: size.width, height: size.height)
+        // 使用 mask 确保视图被正确裁剪
+        .mask(RoundedRectangle(cornerRadius: 12))
+        // 将视图渲染为单一图层
+        .drawingGroup()
+        // 明确指定拖拽预览的形状 - iOS 15+ API，这是解决白色圆角的关键
+        .contentShape(.dragPreview, RoundedRectangle(cornerRadius: 12))
+        // 统一透明度
+        .opacity(0.75)
+        // 删除模式禁用拖拽
+        .modifier(DraggableWhenEnabled(enabled: !store.deleteMode,
+                                       transfer: PresetTransfer(preset: preset),
+                                       size: size,
+                                       colorHex: preset.colorHex ?? "#FFB6C1",
+                                       title: preset.name ?? ""))
+        // 点击区域形状
+        .contentShape(.interaction, RoundedRectangle(cornerRadius: 12))
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel({
+            let presetText = "preset".embeddedLocalized
+            let nameText = preset.name ?? ""
+            let minutesText = "minutes".embeddedLocalized
+            return "\(presetText) \(nameText), \(dur) \(minutesText)"
+        }())
     }
 }
 
-// 辅助：仅在 enabled 时附加 .onDrag
+// 辅助：仅在 enabled 时附加 .onDrag，使用自定义预览避免白色圆角问题
 private struct DraggableWhenEnabled<T: Codable>: ViewModifier {
     let enabled: Bool
     let transfer: T
@@ -230,7 +239,7 @@ private struct DraggableWhenEnabled<T: Codable>: ViewModifier {
     let colorHex: String
     let title: String
 
-    @State private var isDragging = false // 新增：跟踪拖拽状态
+    @State private var isDragging = false
 
     func body(content: Content) -> some View {
         if enabled {
@@ -247,12 +256,35 @@ private struct DraggableWhenEnabled<T: Codable>: ViewModifier {
                         return nil
                     }
                     return itemProvider
+                } preview: {
+                    // 自定义拖拽预览 - 使用纯色圆角矩形避免白色角落
+                    DragPreviewCard(title: title, colorHex: colorHex, size: size)
                 }
                 .onReceive(NotificationCenter.default.publisher(for: NSNotification.Name("PresetDragEnded"))) { _ in
-                    isDragging = false // 拖拽结束时重置状态
+                    isDragging = false
                 }
         } else {
             content
         }
+    }
+}
+
+// 拖拽预览卡片 - 简洁圆角设计，避免白色边角
+private struct DragPreviewCard: View {
+    let title: String
+    let colorHex: String
+    let size: CGSize
+    
+    var body: some View {
+        RoundedRectangle(cornerRadius: 12)
+            .fill(Color(hex: colorHex) ?? Color.gray)
+            .frame(width: size.width, height: size.height)
+            .overlay(
+                Text(title)
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundColor(.primary)
+                    .lineLimit(1)
+            )
+            .shadow(color: .black.opacity(0.2), radius: 4, x: 0, y: 2)
     }
 }

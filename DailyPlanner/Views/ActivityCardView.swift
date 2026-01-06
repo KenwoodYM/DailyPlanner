@@ -75,32 +75,36 @@ struct ActivityCardView: View {
                 .offset(x: -10, y: -10)
             }
         }
-        // 右上角：仅完成按钮（编辑按钮迁移到左上角编辑模式中）
+        // 右上角：完成按钮（增大触控目标适合儿童操作）
         .overlay(alignment: .topTrailing) {
             let isUltra = act.durationMin <= 5
             let isCompact = act.durationMin <= 15 && !isUltra
-           
-            let size: CGFloat = 24 //isUltra ? 18 : (isCompact ? 20 : 26)
-           // let iconSize: CGFloat = isUltra ? 10 : (isCompact ? 12 : 14)
-            let iconSize: CGFloat = 15 // isUltra ? 10 : (isCompact ? 10 : 10)
+            
+            // 增大触控目标到 44pt（Apple 推荐最小值）
+            let touchSize: CGFloat = 44
+            let iconSize: CGFloat = 22 // 更大的图标
             
             Button {
                 onToggleComplete()
             } label: {
                 ZStack {
+                    // 触控区域背景
                     Circle()
                         .fill(Color.white.opacity(0.9))
-                        .frame(width: size, height: size)
-                        .shadow(radius: 0.5)
-                        .offset(y: isUltra ? -10 : (isCompact ? -5 : 0))
+                        .frame(width: 32, height: 32)
+                        .shadow(color: .black.opacity(0.1), radius: 2, x: 0, y: 1)
+                    
+                    // 完成图标 - 使用更醒目的样式
                     Image(systemName: act.completed ? "checkmark.circle.fill" : "circle")
-                        .foregroundColor(act.completed ? .orange : .secondary)
-                        .font(.system(size: iconSize, weight: .semibold))
-                        .offset(y: isUltra ? -10 : (isCompact ? -5 : 0))
+                        .font(.system(size: iconSize, weight: .medium))
+                        .foregroundColor(act.completed ? .green : .gray.opacity(0.5))
+                        .scaleEffect(act.completed ? 1.1 : 1.0)
+                        .animation(.spring(response: 0.3, dampingFraction: 0.6), value: act.completed)
                 }
+                .frame(width: touchSize, height: touchSize) // 确保 44pt 触控目标
             }
             .buttonStyle(.plain)
-            .padding(isUltra ? 3 : (isCompact ? 4 : 6))
+            .offset(x: 8, y: isUltra ? -16 : (isCompact ? -8 : -4))
         }
         .offset(x: leftX, y: startY)
         // 卡片统一透明度 75%

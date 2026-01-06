@@ -70,6 +70,16 @@ struct TimePlannerRootView: View {
             .onChange(of: store.day) { _ in
                 showDatePicker = false
             }
+            // 庆祝动画覆盖层 - 当全部任务完成时显示
+            .overlay {
+                if store.showCelebration {
+                    CelebrationView(
+                        isPresented: $store.showCelebration,
+                        message: store.celebrationMessage
+                    )
+                    .transition(.opacity)
+                }
+            }
         }
     }
 

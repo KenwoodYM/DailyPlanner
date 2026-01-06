@@ -208,6 +208,12 @@ struct TimelineView: View {
     @ViewBuilder
     private func cardsLayer(innerWidth: CGFloat) -> some View {
         ZStack(alignment: .topLeading) {
+            // 空状态引导
+            if store.activities.isEmpty {
+                EmptyStateGuideView()
+                    .frame(width: innerWidth, height: AppConfig.timelineHeight)
+            }
+            
             ForEach(store.activities, id: \.id) { act in
                 ActivityCardView(
                     act: act,

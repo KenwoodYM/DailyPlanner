@@ -30,11 +30,11 @@ public enum DenyReason: Error, Equatable {
     public var message: String {
         switch self {
         case .exceedConcurrency:
-            return "无法放置：同一时间最多允许 2 个活动"
+            return "这个时间已经有活动啦，换个时间试试吧！"
         case .multipleClusters, .existingConflictWhileAddingToConflict:
-            return "无法放置：请先解决已有重叠，再创建新的重叠"
+            return "先把重叠的活动调整好，再添加新的吧！"
         case .clusterTooLarge:
-            return "无法放置：单次重叠仅允许 2 个活动"
+            return "同一个时间只能放两个活动哦！"
         }
     }
 }

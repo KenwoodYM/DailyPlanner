@@ -20,7 +20,7 @@
 - **UI框架**：SwiftUI
 - **数据存储**：CoreData
 - **架构模式**：MVVM + Store 模式
-- **最低支持版本**：iOS 17.0+
+- **最低支持版本**：iOS 15.5+
 
 ## 项目结构
 
@@ -37,7 +37,7 @@ DailyPlanner/
 ## 开发与运行
 
 1. 使用 Xcode 打开 `DailyPlanner.xcodeproj` 项目文件
-2. 选择一个合适的模拟器或连接的 iOS 设备（需 iOS 17.0+）
+2. 选择一个合适的模拟器或连接的 iOS 设备（需 iOS 15.5+）
 3. 点击 Xcode 的 `Run` 按钮（或按 `Cmd+R`）构建并运行应用
 
 ## 文档

@@ -152,7 +152,7 @@ DailyPlanner/
 
 ## Platform Requirements
 
-- **iOS 15.0+** minimum deployment target (支持 iPhone 6s)
+- **iOS 15.5+** minimum deployment target (支持 iPhone 6s)
 - **SwiftUI** for all UI components (iOS 14+ 兼容)
 - **CoreData** for local data persistence
 - **iPhone and iPad** support with responsive layout
